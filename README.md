@@ -1,10 +1,27 @@
-# The Jobs API for Codex
+# The Jobs API for Codex and Gemini CLI
 
 Search job titles, filter by city or remote status and follow links to the original listings. Start with the free US sample from The [Jobs API](https://thejobsapi.com/). The sample refreshes daily and works without a login or key.
 
 ## Install
 
-Tested with Codex CLI 0.153.2 and Python 3.13. The search script needs Python 3.10 or newer and uses only the standard library.
+The search script needs Python 3.10 or newer and uses only the standard library. Tested with Python 3.13, Codex CLI 0.153.2 and Gemini CLI 0.74.1.
+
+### Gemini CLI
+
+Install the extension and check that the `thejobsapi` skill is enabled.
+
+```sh
+gemini extensions install https://github.com/thejobsapi/skills
+gemini skills list
+```
+
+Start a new Gemini CLI session and try this prompt.
+
+> Use thejobsapi to find three jobs in San Diego from the free US sample. Include the original links.
+
+To remove the extension, run `gemini extensions uninstall thejobsapi`.
+
+### Codex
 
 From a terminal on macOS or Linux, clone the repository and copy the skill into your Codex skills directory.
 
@@ -31,7 +48,9 @@ The sample covers a rotating subset of US postings. An empty result only tells y
 
 ## Connect your account
 
-For full searches, set `THEJOBSAPI_KEY` in your local environment and explicitly request account search. Keep the key out of prompts and source files. Authenticated searches use your [plan allowance](https://thejobsapi.com/pricing).
+For full searches in either CLI, set `THEJOBSAPI_KEY` in your local environment and explicitly request account search. Keep the key out of prompts and source files. Authenticated searches use your [plan allowance](https://thejobsapi.com/pricing).
+
+To run an account search directly from the terminal after following the Codex setup above, use the same shell session.
 
 ```sh
 python3 "$skills_dir/thejobsapi/scripts/search.py" --account --country US --city "San Diego" --limit 5

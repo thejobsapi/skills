@@ -1,0 +1,5 @@
+{
+  "name": "thejobsapi",
+  "version": "0.1.0",
+  "description": "Search job listings by title, city or remote status and open the original postings."
+}
