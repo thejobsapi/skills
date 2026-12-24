@@ -1,0 +1,67 @@
+import io
+import os
+import unittest
+from argparse import Namespace
+from unittest.mock import patch
+
+from skills.thejobsapi.scripts.search import search
+
+
+def filters(**changes):
+    defaults = dict(account=False, country="US", city=None, title=None,
+                    remote=False, limit=5, cursor=None)
+    return Namespace(**(defaults | changes))
+
+
+class Response(io.BytesIO):
+    status = 200
+
+
+class SearchTest(unittest.TestCase):
+    def setUp(self):
+        patcher = patch("http.client.HTTPSConnection")
+        self.addCleanup(patcher.stop)
+        self.client = patcher.start()
+        self.connection = self.client.return_value
+        self.connection.getresponse.return_value = Response(b'{"jobs":[],"next_cursor":"next"}')
+
+    @patch.dict(os.environ, {"THEJOBSAPI_KEY": "test-only"})
+    def test_sample_omits_credentials_and_encodes_filters(self):
+        page = search(filters(title="C++", city="San Diego", remote=True, cursor="a+b/="))
+        self.assertEqual(page["next_cursor"], "next")
+        call = self.connection.request.call_args
+        self.assertNotIn("Authorization", call.kwargs["headers"])
+        self.assertEqual(call.args[1], "/v1/demo/jobs?limit=5&title=C%2B%2B&city=San+Diego&cursor=a%2Bb%2F%3D&remote=true")
+
+    @patch.dict(os.environ, {"THEJOBSAPI_KEY": "test-only"})
+    def test_account(self):
+        search(filters(account=True, country="CA", cursor="next"))
+        call = self.connection.request.call_args
+        self.assertEqual(call.args[1], "/v1/jobs?limit=5&cursor=next&country=CA")
+        self.assertEqual(call.kwargs["headers"]["Authorization"], "Bearer test-only")
+
+    @patch.dict(os.environ, {}, clear=True)
+    def test_invalid_mode_never_sends_a_request(self):
+        for args in (filters(account=True), filters(country="CA")):
+            with self.assertRaises(ValueError):
+                search(args)
+        self.client.assert_not_called()
+
+    def test_http_errors_never_follow_redirects_or_retry(self):
+        for status in (302, 401, 429, 503):
+            self.connection.getresponse.return_value.status = status
+            with self.assertRaisesRegex(RuntimeError, str(status)):
+                search(filters())
+        self.assertEqual(self.connection.request.call_count, 4)
+        self.assertEqual(self.connection.close.call_count, 4)
+
+    def test_invalid_response_is_not_an_empty_page(self):
+        self.connection.getresponse.return_value = Response(b'{"error":"unavailable"}')
+        with self.assertRaises(ValueError):
+            search(filters())
+
+    @patch.dict(os.environ, {"THEJOBSAPI_KEY": "invalid\nsecret"})
+    def test_bad_key_is_not_echoed(self):
+        with self.assertRaisesRegex(ValueError, "^Check the format of THEJOBSAPI_KEY[.]$"):
+            search(filters(account=True))
+        self.client.assert_not_called()
