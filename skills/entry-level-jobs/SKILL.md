@@ -1,6 +1,10 @@
 ---
 name: entry-level-jobs
 description: Find entry-level jobs, graduate programmes and apprenticeships with realistic experience requirements.
+license: MIT
+metadata:
+  author: The Jobs API
+  tags: "job-search, jobs-api, entry-level-jobs"
 ---
 
 # First jobs and apprenticeships

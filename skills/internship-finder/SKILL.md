@@ -1,6 +1,10 @@
 ---
 name: internship-finder
 description: Find internships, placements, co-ops or working student roles by term, enrollment rules and application deadline.
+license: MIT
+metadata:
+  author: The Jobs API
+  tags: "job-search, jobs-api, internship-finder"
 ---
 
 # Internships and co-op terms

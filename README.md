@@ -113,3 +113,9 @@ The script sends one request to `api.thejobsapi.com` per page. Without `--accoun
 ## Test
 
 From the repository root, run `python3 -m unittest discover -s tests`. Tests use simulated responses and need no credentials.
+
+## License
+
+The [MIT License](LICENSE) covers the skills, scripts and documentation in this repository. Include the copyright and license notice when redistributing copies or substantial portions. Each skill folder includes a copy for standalone installation.
+
+The license does not grant access to the hosted API or rights to redistribute job listings. See [The Jobs API](https://thejobsapi.com/) for service terms.

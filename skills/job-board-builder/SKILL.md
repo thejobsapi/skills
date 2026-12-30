@@ -1,6 +1,10 @@
 ---
 name: job-board-builder
 description: Design a jobs API import, search index, incremental updates and closure handling for a job board.
+license: MIT
+metadata:
+  author: The Jobs API
+  tags: "job-search, jobs-api, job-board-builder"
 ---
 
 # Build a job board

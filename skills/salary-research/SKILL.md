@@ -1,6 +1,10 @@
 ---
 name: salary-research
 description: Compare employer pay ranges by role, currency and pay period. Use for salary benchmarks or pay transparency audits.
+license: MIT
+metadata:
+  author: The Jobs API
+  tags: "job-search, jobs-api, salary-research"
 ---
 
 # Advertised salary research

@@ -1,6 +1,10 @@
 ---
 name: hiring-intelligence
 description: Identify employers advertising a particular role and break down current openings by location and job family.
+license: MIT
+metadata:
+  author: The Jobs API
+  tags: "job-search, jobs-api, hiring-intelligence"
 ---
 
 # Hiring by employer

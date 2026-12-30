@@ -1,6 +1,10 @@
 ---
 name: job-market-trends
 description: Measure changes in job posting volume or skill share over comparable periods and flag coverage gaps.
+license: MIT
+metadata:
+  author: The Jobs API
+  tags: "job-search, jobs-api, job-market-trends"
 ---
 
 # Job market trends

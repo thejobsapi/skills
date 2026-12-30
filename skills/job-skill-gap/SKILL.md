@@ -1,6 +1,10 @@
 ---
 name: job-skill-gap
 description: Build a study plan by comparing a syllabus or personal skill inventory with recurring requirements in job descriptions.
+license: MIT
+metadata:
+  author: The Jobs API
+  tags: "job-search, jobs-api, job-skill-gap"
 ---
 
 # Skills requested in job ads

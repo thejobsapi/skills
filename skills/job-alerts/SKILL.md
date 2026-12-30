@@ -1,6 +1,10 @@
 ---
 name: job-alerts
 description: Build a saved search that reports newly seen openings without repeating old links or treating a sample rotation as a closure.
+license: MIT
+metadata:
+  author: The Jobs API
+  tags: "job-search, jobs-api, job-alerts"
 ---
 
 # New job alerts

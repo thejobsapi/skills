@@ -1,6 +1,10 @@
 ---
 name: jobs-api-evaluation
 description: Select and test a jobs API for coverage, freshness, salary quality, integration cost and data completeness.
+license: MIT
+metadata:
+  author: The Jobs API
+  tags: "job-search, jobs-api, jobs-api-evaluation"
 ---
 
 # Evaluate a jobs API

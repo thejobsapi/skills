@@ -1,6 +1,10 @@
 ---
 name: remote-jobs
 description: Find remote jobs and check residency, time zone, travel and office requirements from the posting.
+license: MIT
+metadata:
+  author: The Jobs API
+  tags: "job-search, jobs-api, remote-jobs"
 ---
 
 # Remote jobs and location restrictions

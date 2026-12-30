@@ -1,6 +1,10 @@
 ---
 name: resume-job-match
 description: Compare a job seeker's own résumé with real listings locally, explain fit and identify missing evidence.
+license: MIT
+metadata:
+  author: The Jobs API
+  tags: "job-search, jobs-api, resume-job-match"
 ---
 
 # Match a résumé to job requirements

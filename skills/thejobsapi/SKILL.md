@@ -1,6 +1,10 @@
 ---
 name: thejobsapi
 description: Search The Jobs API for openings by title, city or remote status. Use for its free US job sample or when the user asks to search with their connected account.
+license: MIT
+metadata:
+  author: The Jobs API
+  tags: "job-search, jobs-api, thejobsapi"
 ---
 
 # The Jobs API

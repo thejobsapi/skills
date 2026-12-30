@@ -1,6 +1,10 @@
 ---
 name: job-location-compare
 description: Compare the same occupation across cities or countries while preserving location precision, currencies and local title variants.
+license: MIT
+metadata:
+  author: The Jobs API
+  tags: "job-search, jobs-api, job-location-compare"
 ---
 
 # Compare jobs across cities

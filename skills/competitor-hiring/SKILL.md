@@ -1,6 +1,10 @@
 ---
 name: competitor-hiring
 description: Compare named employers' public job listings by department, location and seniority using matched search conditions.
+license: MIT
+metadata:
+  author: The Jobs API
+  tags: "job-search, jobs-api, competitor-hiring"
 ---
 
 # Compare employer hiring

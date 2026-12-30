@@ -1,6 +1,10 @@
 ---
 name: contract-jobs
 description: Compare contract, freelance and fixed-term openings by duration, rate basis and working conditions.
+license: MIT
+metadata:
+  author: The Jobs API
+  tags: "job-search, jobs-api, contract-jobs"
 ---
 
 # Contract and temporary assignments

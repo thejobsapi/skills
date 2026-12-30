@@ -1,8 +1,11 @@
 {
-  "author": { "name": "The Jobs API" },
+  "author": {
+    "name": "The Jobs API"
+  },
   "name": "thejobsapi",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Search jobs in 59 countries, compare advertised pay and track openings with The Jobs API.",
   "homepage": "https://thejobsapi.com/docs/skills",
-  "repository": "https://github.com/thejobsapi/skills"
+  "repository": "https://github.com/thejobsapi/skills",
+  "license": "MIT"
 }

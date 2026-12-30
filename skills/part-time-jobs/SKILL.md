@@ -1,6 +1,10 @@
 ---
 name: part-time-jobs
 description: Find part-time, per diem and temporary shifts that fit specific days, hours and availability.
+license: MIT
+metadata:
+  author: The Jobs API
+  tags: "job-search, jobs-api, part-time-jobs"
 ---
 
 # Part-time and shift work
