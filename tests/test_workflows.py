@@ -51,7 +51,12 @@ class Workflows(unittest.TestCase):
         self.assertFalse(collect(filters(pages=1))["complete"])
         search.side_effect = [a, b]
         self.assertEqual(len(collect(filters(pages=2))["jobs"]), 2)
-        for bad in (a, dict(a, next_cursor=None), dict(b, sample=dict(matched=2, refreshed_at="later"))):
+        search.side_effect = [a, a]
+        partial = collect(filters(pages=2))
+        self.assertFalse(partial["complete"])
+        self.assertIsNone(partial["next_cursor"])
+        self.assertIn("Repeated", partial["warning"])
+        for bad in (dict(a, next_cursor=None), dict(b, sample=dict(matched=2, refreshed_at="later"))):
             search.side_effect = [a, bad]
             with self.assertRaises(ValueError):
                 collect(filters(pages=2))
@@ -108,3 +113,40 @@ class Workflows(unittest.TestCase):
             params = parse_qs(urlsplit(conn.request.call_args.args[1]).query)
             self.assertEqual(params["country"], [code.strip()])
             self.assertEqual(params["title"], [title.strip()])
+
+
+class ReviewCases(unittest.TestCase):
+    @patch("http.client.HTTPSConnection")
+    def test_sample_text_and_retry(self, client):
+        from skills.thejobsapi.scripts.search import search
+        with self.assertRaisesRegex(ValueError, "--text"):
+            search(filters(text=True))
+        client.assert_not_called()
+        limited = Response(b"")
+        limited.status = 429
+        limited.getheader = lambda name: "60"
+        first = Response(b'{"sample":{"refreshed_at":"today","matched":2},"jobs":[{"id":"1"}],"next_cursor":"B"}')
+        client.return_value.getresponse.side_effect = [first, limited, limited]
+        result = collect(filters(pages=3))
+        self.assertFalse(result["complete"])
+        self.assertEqual(result["pages_read"], 1)
+        self.assertEqual(result["next_cursor"], "B")
+        self.assertEqual(result["jobs"][0]["id"], "1")
+        self.assertIn("Retry-After: 60", result["warning"])
+        with self.assertRaisesRegex(RuntimeError, "Retry-After: 60"):
+            collect(filters(pages=2))
+
+    @patch("skills.thejobsapi.scripts.search.search")
+    def test_non_string_cursors(self, search):
+        for cursor in (False, 0, [], {}, 1):
+            search.return_value = dict(sample(1), next_cursor=cursor)
+            with self.assertRaisesRegex(ValueError, "cursor"):
+                collect(filters(pages=1))
+
+    def test_links(self):
+        from skills.thejobsapi.scripts.search import safe_url
+        good = "https://example.org/a?b=c"
+        self.assertEqual(safe_url(good), good)
+        for bad in ("javascript:void(0)", "https:///foo", "http://example.org",
+                    "https://a@b/", "https://[bad", "https://a:bad", 1, None):
+            self.assertIsNone(safe_url(bad))
