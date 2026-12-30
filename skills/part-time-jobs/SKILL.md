@@ -17,7 +17,7 @@ Translate availability into local days and time intervals. Apply the city filter
 
 Extract guaranteed weekly hours, earliest start, latest finish, rotating weekends, on-call rules and commute location. Split overnight shifts at midnight. Show conflicts next to each listing. Keep jobs with unspecified schedules in a separate group and give one question to ask.
 
-## Get listings from [The Jobs API](https://thejobsapi.com/)
+## Get listings from The [Jobs API](https://thejobsapi.com/)
 
 For a free demonstration, read [one US sample page](https://api.thejobsapi.com/v1/demo/jobs?limit=20) without credentials. Apply the method locally to those records. Label the sample size and refresh date. Never substitute US results for a requested market.
 

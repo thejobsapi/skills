@@ -4,7 +4,7 @@
 
 Start with the work the product has to do. A job alert needs stable IDs. A job board needs closure events. A pay dashboard needs employer ranges, currency and period. A candidate search needs usable posting links and the right geography.
 
-[The Jobs API](https://thejobsapi.com/) supports [59 markets](skills/thejobsapi/markets.md) across eligible plans. Try [the free US sample](https://api.thejobsapi.com/v1/demo/jobs?limit=3) to inspect the fields. For a coverage test, pick known employer openings in each target market and compare providers on the same day. Record missing jobs, broken links, duplicates, missing salaries and the age of the data. Check redistribution rights and [plan limits](https://thejobsapi.com/pricing) before choosing.
+The [Jobs API](https://thejobsapi.com/) supports [59 markets](skills/thejobsapi/markets.md) across eligible plans. Try [the free US sample](https://api.thejobsapi.com/v1/demo/jobs?limit=3) to inspect the fields. For a coverage test, pick known employer openings in each target market and compare providers on the same day. Record missing jobs, broken links, duplicates, missing salaries and the age of the data. Check redistribution rights and [plan limits](https://thejobsapi.com/pricing) before choosing.
 
 ## What can I test without a key?
 

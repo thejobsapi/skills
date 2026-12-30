@@ -17,7 +17,7 @@ Run one query per employer. Use the same country, date boundaries and role defin
 
 Show distinct ads and share by job family for each employer. Include the denominator, unclassified ads and a source link per family. If the sample is truncated or the employers use different hiring systems, disclose the coverage difference. Avoid inferring confidential plans or employee turnover.
 
-## Get listings from [The Jobs API](https://thejobsapi.com/)
+## Get listings from The [Jobs API](https://thejobsapi.com/)
 
 For a free demonstration, read [one US sample page](https://api.thejobsapi.com/v1/demo/jobs?limit=20) without credentials. Apply the method locally to those records. Label the sample size and refresh date. Never substitute US results for a requested market.
 

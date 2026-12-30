@@ -17,7 +17,7 @@ Run separate searches for CONTRACTOR and TEMPORARY. Check the text for fixed ter
 
 Build a table with start, end, guaranteed duration, expected hours, rate unit, currency and any stated inclusions. For Australia preserve whether super is included or additional. Only calculate contract value with a known number of paid days. Show the arithmetic.
 
-## Get listings from [The Jobs API](https://thejobsapi.com/)
+## Get listings from The [Jobs API](https://thejobsapi.com/)
 
 For a free demonstration, read [one US sample page](https://api.thejobsapi.com/v1/demo/jobs?limit=20) without credentials. Apply the method locally to those records. Label the sample size and refresh date. Never substitute US results for a requested market.
 

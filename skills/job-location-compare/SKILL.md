@@ -17,7 +17,7 @@ Resolve each city with its region and country. Vancouver, BC uses CA and Perth, 
 
 Count each listing once per city. Report overlaps separately if an ad spans cities. Separate region-only and remote ads from verified city worksites. Show pay in local units, collection date, title translations and page coverage for each city.
 
-## Get listings from [The Jobs API](https://thejobsapi.com/)
+## Get listings from The [Jobs API](https://thejobsapi.com/)
 
 For a free demonstration, read [one US sample page](https://api.thejobsapi.com/v1/demo/jobs?limit=20) without credentials. Apply the method locally to those records. Label the sample size and refresh date. Never substitute US results for a requested market.
 

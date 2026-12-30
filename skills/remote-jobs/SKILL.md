@@ -17,7 +17,7 @@ Read the location labels and the work policy paragraph together. Pull the shorte
 
 Group links into eligible on stated geography, incompatible, and needs confirmation. A role marked remote with monthly London visits goes in the visit group even if the location array has no office. Ask whether the candidate can travel before ruling it out.
 
-## Get listings from [The Jobs API](https://thejobsapi.com/)
+## Get listings from The [Jobs API](https://thejobsapi.com/)
 
 For a free demonstration, read [one US sample page](https://api.thejobsapi.com/v1/demo/jobs?limit=20) without credentials. Apply the method locally to those records. Label the sample size and refresh date. Never substitute US results for a requested market.
 

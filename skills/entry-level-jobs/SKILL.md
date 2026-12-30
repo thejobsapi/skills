@@ -17,7 +17,7 @@ Search apprentice, trainee, graduate and junior as distinct title passes. Use ca
 
 Separate zero experience explicitly accepted, no minimum stated and prior experience required. Quote the relevant requirement and note any qualification deadline. Flag a junior title requiring three years. Keep training contracts separate from permanent roles.
 
-## Get listings from [The Jobs API](https://thejobsapi.com/)
+## Get listings from The [Jobs API](https://thejobsapi.com/)
 
 For a free demonstration, read [one US sample page](https://api.thejobsapi.com/v1/demo/jobs?limit=20) without credentials. Apply the method locally to those records. Label the sample size and refresh date. Never substitute US results for a requested market.
 

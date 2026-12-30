@@ -17,7 +17,7 @@ Extract a short list of target titles, skills and nonnegotiable conditions local
 
 For each requirement pair a posting phrase with a specific project or role from the résumé. Mark required, preferred or unclear. Report strong evidence, missing evidence and stated conflicts separately. Rank by satisfied essentials first and retain links. Suggest one truthful edit without inventing years or certifications.
 
-## Get listings from [The Jobs API](https://thejobsapi.com/)
+## Get listings from The [Jobs API](https://thejobsapi.com/)
 
 For a free demonstration, read [one US sample page](https://api.thejobsapi.com/v1/demo/jobs?limit=20) without credentials. Apply the method locally to those records. Label the sample size and refresh date. Never substitute US results for a requested market.
 

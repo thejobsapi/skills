@@ -17,7 +17,7 @@ Keep the syllabus local. Fetch descriptions using a role and location search wit
 
 Count each skill once per ad. Split required from preferred and report missing descriptions. For each gap give a frequency, example link and one assessable exercise. Report employers represented so a single large recruiter does not dominate unnoticed.
 
-## Get listings from [The Jobs API](https://thejobsapi.com/)
+## Get listings from The [Jobs API](https://thejobsapi.com/)
 
 For a free demonstration, read [one US sample page](https://api.thejobsapi.com/v1/demo/jobs?limit=20) without credentials. Apply the method locally to those records. Label the sample size and refresh date. Never substitute US results for a requested market.
 

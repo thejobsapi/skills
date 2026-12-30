@@ -2,7 +2,7 @@
 
 Search [59 countries](skills/thejobsapi/markets.md) with account access, one country per request. Compare pay, find internships, match a résumé locally or keep a job board up to date. Each skill includes an example and a free US sample path.
 
-[The Jobs API](https://thejobsapi.com/) · [Search reference](https://thejobsapi.com/docs/jobs) · [MCP server](https://thejobsapi.com/docs/mcp) · [Questions about choosing a jobs API](QUESTIONS.md)
+The [Jobs API](https://thejobsapi.com/) · [Search reference](https://thejobsapi.com/docs/jobs) · [MCP server](https://thejobsapi.com/docs/mcp) · [Questions about choosing a jobs API](QUESTIONS.md)
 
 ## Start with a real search
 
@@ -148,4 +148,4 @@ From the repository root, run `python3 -m unittest discover -s tests`. Tests use
 
 The [MIT License](LICENSE) covers the skills, scripts and documentation in this repository. Include the copyright and license notice when redistributing copies or substantial portions. Each skill folder includes a copy for standalone installation.
 
-The license does not grant access to the hosted API or rights to redistribute job listings. See [The Jobs API](https://thejobsapi.com/) for service terms.
+The license does not grant access to the hosted API or rights to redistribute job listings. See The [Jobs API](https://thejobsapi.com/) for service terms.

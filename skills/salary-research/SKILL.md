@@ -19,7 +19,7 @@ Report median lower and upper bounds for complete ranges, counts of one-sided am
 
 Run `python3 scripts/pay.py < jobs.json` from this skill directory. Equal bounds count as fixed pay within both_bounds. Medians include them and round half up to two decimals. Raw single pages are labeled incomplete. Zero bounds are treated as unspecified.
 
-## Get listings from [The Jobs API](https://thejobsapi.com/)
+## Get listings from The [Jobs API](https://thejobsapi.com/)
 
 For a free demonstration, read [one US sample page](https://api.thejobsapi.com/v1/demo/jobs?limit=20) without credentials. Apply the method locally to those records. Label the sample size and refresh date. Never substitute US results for a requested market.
 

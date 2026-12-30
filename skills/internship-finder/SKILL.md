@@ -17,7 +17,7 @@ Search local terms separately. In Germany check Praktikum, Pflichtpraktikum and 
 
 Extract the start and end month, enrollment requirement, language, deadline and application link. Separate working student jobs from fixed-term placements. Exclude ads mentioning supervising interns unless the advertised role itself is a placement. Confirm the year in the posting.
 
-## Get listings from [The Jobs API](https://thejobsapi.com/)
+## Get listings from The [Jobs API](https://thejobsapi.com/)
 
 For a free demonstration, read [one US sample page](https://api.thejobsapi.com/v1/demo/jobs?limit=20) without credentials. Apply the method locally to those records. Label the sample size and refresh date. Never substitute US results for a requested market.
 

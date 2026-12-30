@@ -17,7 +17,7 @@ Prototype a card with title, organization, locations, employer link, posted time
 
 Review the changes endpoint before importing. Record a starting sequence for each country, backfill active pages and replay events from that sequence. Apply creates and updates idempotently. Hide expired or excluded IDs. Commit rows and next_since together. Test crash replay and duplicate events. Check the account terms for redistribution before publishing.
 
-## Get listings from [The Jobs API](https://thejobsapi.com/)
+## Get listings from The [Jobs API](https://thejobsapi.com/)
 
 For a free demonstration, read [one US sample page](https://api.thejobsapi.com/v1/demo/jobs?limit=20) without credentials. Apply the method locally to those records. Label the sample size and refresh date. Never substitute US results for a requested market.
 

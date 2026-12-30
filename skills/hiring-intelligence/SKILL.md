@@ -17,7 +17,7 @@ Group by the supplied employer name. Keep subsidiaries separate unless a shared 
 
 Summarize total ads, distinct named cities, first collection span and two representative links per leading employer. Put unknown employers in a separate count. Compare a broad technician search with the requested specialty before drawing conclusions.
 
-## Get listings from [The Jobs API](https://thejobsapi.com/)
+## Get listings from The [Jobs API](https://thejobsapi.com/)
 
 For a free demonstration, read [one US sample page](https://api.thejobsapi.com/v1/demo/jobs?limit=20) without credentials. Apply the method locally to those records. Label the sample size and refresh date. Never substitute US results for a requested market.
 

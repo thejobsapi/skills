@@ -17,7 +17,7 @@ Build dated cohorts from first_seen_at. Compare complete equal UTC weeks capture
 
 For each period divide distinct ads mentioning the skill by all eligible ads with readable text. Show both fractions, missing text and the percentage point change. If the denominator is zero or a week is missing, return insufficient evidence. With a single sample, deliver a baseline only.
 
-## Get listings from [The Jobs API](https://thejobsapi.com/)
+## Get listings from The [Jobs API](https://thejobsapi.com/)
 
 For a free demonstration, read [one US sample page](https://api.thejobsapi.com/v1/demo/jobs?limit=20) without credentials. Apply the method locally to those records. Label the sample size and refresh date. Never substitute US results for a requested market.
 
