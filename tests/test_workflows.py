@@ -78,3 +78,19 @@ class Workflows(unittest.TestCase):
         self.assertEqual((h["fixed"], h["lower_median"], h["floors_only"], h["ceilings_only"]),
                          (1, 20.56, 1, 1))
         self.assertEqual(w["lower_median"], 9)
+
+    @patch.dict(os.environ, {"THEJOBSAPI_KEY": "mock"})
+    @patch("http.client.HTTPSConnection")
+    def test_all_documented_countries_and_local_titles(self, client):
+        from skills.thejobsapi.scripts.search import COUNTRIES
+        catalog = Path(__file__).resolve().parents[1] / "skills" / "thejobsapi" / "markets.md"
+        examples = [row.split("|")[1:4] for row in catalog.read_text().splitlines() if row.startswith("| ")][1:]
+        self.assertEqual([row[0].strip() for row in examples], COUNTRIES)
+        self.assertEqual(len(set(COUNTRIES)), 59)
+        conn = client.return_value
+        for code, _, title in examples:
+            conn.getresponse.return_value = Response(b'{"jobs":[]}')
+            collect(filters(account=True, pages=1, country=code.strip(), title=title.strip()))
+            params = parse_qs(urlsplit(conn.request.call_args.args[1]).query)
+            self.assertEqual(params["country"], [code.strip()])
+            self.assertEqual(params["title"], [title.strip()])

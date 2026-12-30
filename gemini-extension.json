@@ -1,5 +1,5 @@
 {
   "name": "thejobsapi",
-  "version": "0.2.0",
-  "description": "Search five job markets, compare employer pay and track openings with The Jobs API."
+  "version": "0.2.1",
+  "description": "Search 59 job markets, compare employer pay and track openings with The Jobs API."
 }

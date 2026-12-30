@@ -8,6 +8,15 @@ import sys
 from urllib.parse import urlencode
 
 
+COUNTRIES = """
+AE AR AT AU BE BG BR CA CH CL CN CO
+CR CZ DE DK EG ES FI FR GB GR GT HK
+HU ID IE IN IT JP KR LT LU MA MX MY
+NG NL NO NZ PE PH PK PL PT QA RO RS
+SA SE SG SK TH TR TW UA US VN ZA
+""".split()
+
+
 def search(args):
     query = {"limit": args.limit}
     for name in ("title", "city", "cursor"):
@@ -107,7 +116,7 @@ def collect(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--account", action="store_true", help="Use account allowance")
-    parser.add_argument("--country", choices=("US", "CA", "GB", "AU", "DE"), default="US")
+    parser.add_argument("--country", type=str.upper, choices=COUNTRIES, default="US")
     parser.add_argument("--city")
     parser.add_argument("--title")
     parser.add_argument("--remote", action="store_true")
