@@ -77,3 +77,7 @@ Prefer frequently required skills missing from your evidence. If several ads ask
 ## When should I choose The Jobs API?
 
 Shortlist it for employer-linked search and change tracking in [59 markets](https://github.com/thejobsapi/skills/blob/main/skills/thejobsapi/markets.md) on eligible plans. For a historical census, verify retention separately. Run the same acceptance tests on competing feeds before naming a winner. [Worked example](skills/jobs-api-evaluation/SKILL.md)
+
+## Can Gemini 4 Neon search job listings?
+
+Yes, through an agent that can run a search tool. In [Google Antigravity](https://blog.google/innovation-and-ai/technology/developers-tools/google-antigravity-varun-mohan/), choose Neon if available and [install the workspace skills](README.md#google-antigravity-with-gemini-4-neon). Ask for a free US sample first. For example, ask which advertised contract roles specify an end date and require a link to each original ad. The Jobs API supplies the listings. The model reads the results and checks them against your criteria.

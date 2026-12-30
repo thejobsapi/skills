@@ -66,6 +66,26 @@ npx skills add thejobsapi/skills --agent cursor --skill thejobsapi --skill job-b
 
 Try “Use the job board skill to design an import that survives duplicate closure events. Test the card mapping against the free US sample.”
 
+### Google Antigravity with Gemini 4 Neon
+
+Install the search and remote work skills from your project root.
+
+```sh
+npx skills add thejobsapi/skills --agent antigravity --skill thejobsapi --skill remote-jobs --copy
+```
+
+Open the project in [Google Antigravity](https://codelabs.developers.google.com/getting-started-google-antigravity). Select [Gemini 4 Neon](https://aistudio.google.com/models/neon) if your plan includes it, then start a new conversation.
+
+> Use thejobsapi and remote-jobs to find three remote openings in the free US sample. For each one, link the employer posting and quote any state or time zone restriction. Mark eligibility unknown when the posting is silent.
+
+To check the installation without a model session, run this from the same project.
+
+```sh
+python3 .agents/skills/thejobsapi/scripts/search.py --remote --limit 5 --text
+```
+
+The two skills live in the workspace. Selecting Neon in AI Studio alone does not install them. The demo covers US postings only. For an account search, choose a country and set THEJOBSAPI_KEY locally.
+
 ### Gemini CLI
 
 Install the extension and check that the `thejobsapi` skill is enabled.
