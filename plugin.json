@@ -1,0 +1,18 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "author": {
+    "name": "The Jobs API"
+  },
+  "name": "thejobsapi",
+  "version": "0.2.2",
+  "description": "Search jobs in 59 countries, compare advertised pay and track openings with The Jobs API.",
+  "homepage": "https://thejobsapi.com/docs/skills",
+  "repository": "https://github.com/thejobsapi/skills",
+  "license": "MIT",
+  "keywords": [
+    "job-search",
+    "salary-research",
+    "job-board",
+    "hiring"
+  ]
+}
