@@ -64,6 +64,20 @@ class Workflows(unittest.TestCase):
             with self.assertRaises(ValueError):
                 compare(a, bad)
 
+    def test_pay_from_api_locations(self):
+        ca = {"country": "CA"}
+        job = dict(id=1, locations=[ca], salary=dict(min=102960, max=120120,
+                   currency="CAD", period="YEAR", source="employer"))
+        for locations in ([ca], [ca, ca]):
+            result = summarize({"jobs": [dict(job, locations=locations)]})
+            group, = result["groups"]
+            self.assertEqual((group["country"], group["lower_median"], group["upper_median"]),
+                             ("CA", 102960, 120120))
+        for locations in (None, [], [{}], [ca, {"country": "US"}]):
+            result = summarize({"jobs": [dict(job, locations=locations)]})
+            self.assertEqual(result["excluded"], 1)
+            self.assertEqual(result["groups"], [])
+
     def test_pay(self):
         data = sample(1, 2, 3, 4, 5, 6, 7)
         for job, bounds in zip(data["jobs"], [(20.55, 22), (20.56, 20.56), (0, 25),
