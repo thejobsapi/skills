@@ -1,0 +1,10 @@
+{
+  "name": "thejobsapi",
+  "displayName": "The Jobs API",
+  "version": "0.2.2",
+  "description": "Use 16 job search and hiring research skills. Try a US sample without an account or search 59 countries on eligible plans.",
+  "author": { "name": "The Jobs API" },
+  "license": "MIT",
+  "keywords": ["jobs", "job-search", "skills", "salary", "recruiting", "job-board"],
+  "logo": "assets/icon.svg"
+}

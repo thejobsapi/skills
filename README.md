@@ -56,6 +56,16 @@ Choose another name from the table for a different task. Install the base search
 
 Try “Use the salary research skill with the free US sample. Show hourly and annual ranges separately and include the count with no usable pay.”
 
+### Cursor
+
+To install in a Cursor project, run this from the project root and choose the skills to use.
+
+```sh
+npx skills add thejobsapi/skills --agent cursor --skill thejobsapi --skill job-board-builder
+```
+
+Try “Use the job board skill to design an import that survives duplicate closure events. Test the card mapping against the free US sample.”
+
 ### Gemini CLI
 
 Install the extension and check that the `thejobsapi` skill is enabled.
