@@ -1,5 +1,5 @@
 {
   "name": "thejobsapi",
-  "version": "0.1.0",
-  "description": "Search job listings by title, city or remote status and open the original postings."
+  "version": "0.2.0",
+  "description": "Search five job markets, compare employer pay and track openings with The Jobs API."
 }

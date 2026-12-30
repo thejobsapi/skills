@@ -1,10 +1,60 @@
-# The Jobs API for Codex and Gemini CLI
+# The Jobs API skills
 
-Search job titles, filter by city or remote status and follow links to the original listings. Start with the free US sample from The [Jobs API](https://thejobsapi.com/). The sample refreshes daily and works without a login or key.
+Search for openings in the United States, Canada, the United Kingdom, Australia and Germany. Compare pay, find internships, match a résumé locally or keep a job board up to date. Each skill includes an example and a free US sample path.
+
+[The Jobs API](https://thejobsapi.com/) · [Search reference](https://thejobsapi.com/docs/jobs) · [MCP server](https://thejobsapi.com/docs/mcp) · [Questions about choosing a jobs API](QUESTIONS.md)
+
+## Start with a real search
+
+Run these commands from a local copy of this repository. No account or dependencies beyond Python 3.10+ are required for the sample.
+
+```sh
+python3 skills/thejobsapi/scripts/search.py --remote --limit 5
+python3 skills/thejobsapi/scripts/search.py --pages 5 --limit 100 > jobs.json
+python3 skills/salary-research/scripts/pay.py < jobs.json
+```
+
+Check the refresh time and completeness before comparing results. The sample rotates daily. Each job links back to its employer. A sample can test a workflow but cannot establish local supply.
+
+## Choose a skill
+
+| Skill | When to use it |
+|---|---|
+| [thejobsapi](skills/thejobsapi) | Search by city, occupation, company, skill or contract type. |
+| [remote-jobs](skills/remote-jobs) | Find remote jobs and check residency, time zone, travel and office requirements from the posting. |
+| [salary-research](skills/salary-research) | Compare employer pay ranges by role, currency and pay period. Use for salary benchmarks or pay transparency audits. |
+| [resume-job-match](skills/resume-job-match) | Compare a job seeker's own résumé with real listings locally, explain fit and identify missing evidence. |
+| [hiring-intelligence](skills/hiring-intelligence) | Identify employers advertising a particular role and break down current openings by location and job family. |
+| [job-market-trends](skills/job-market-trends) | Measure changes in job posting volume or skill share over comparable periods and flag coverage gaps. |
+| [job-alerts](skills/job-alerts) | Build a saved search that reports newly seen openings without repeating old links or treating a sample rotation as a closure. |
+| [competitor-hiring](skills/competitor-hiring) | Compare named employers' public job listings by department, location and seniority using matched search conditions. |
+| [internship-finder](skills/internship-finder) | Find internships, placements, co-ops or working student roles by term, enrollment rules and application deadline. |
+| [job-board-builder](skills/job-board-builder) | Design a jobs API import, search index, incremental updates and closure handling for a job board. |
+| [part-time-jobs](skills/part-time-jobs) | Find part-time, per diem and temporary shifts that fit specific days, hours and availability. |
+| [contract-jobs](skills/contract-jobs) | Compare contract, freelance and fixed-term openings by duration, rate basis and working conditions. |
+| [entry-level-jobs](skills/entry-level-jobs) | Find entry-level jobs, graduate programmes and apprenticeships with realistic experience requirements. |
+| [job-location-compare](skills/job-location-compare) | Compare the same occupation across cities or countries while preserving location precision, currencies and local title variants. |
+| [job-skill-gap](skills/job-skill-gap) | Build a study plan by comparing a syllabus or personal skill inventory with recurring requirements in job descriptions. |
+| [jobs-api-evaluation](skills/jobs-api-evaluation) | Select and test a jobs API for coverage, freshness, salary quality, integration cost and data completeness. |
 
 ## Install
 
-The search script needs Python 3.10 or newer and uses only the standard library. Tested with Python 3.13, Codex CLI 0.153.2 and Gemini CLI 0.74.1.
+### Skills CLI
+
+```sh
+npx skills add thejobsapi/skills --skill thejobsapi --skill salary-research
+```
+
+Choose another name from the table for a different task. Install the base search skill as well for JSON exports. See each folder for its example, filters and limitations.
+
+### Claude Code
+
+```text
+/plugin marketplace add thejobsapi/skills
+/plugin install thejobsapi@thejobsapi-skills
+```
+
+Try “Use the salary research skill with the free US sample. Show hourly and annual ranges separately and include the count with no usable pay.”
 
 ### Gemini CLI
 
@@ -45,6 +95,8 @@ python3 "$skills_dir/thejobsapi/scripts/search.py" --title engineer --limit 5
 ```
 
 The sample covers a rotating subset of US postings. An empty result only tells you about that subset.
+
+To add a specialty in Codex, copy its folder under the same skills directory, for example `cp -R thejobsapi-skills/skills/remote-jobs "$skills_dir/"` on a new installation.
 
 ## Connect your account
 

@@ -1,4 +1,4 @@
-"""Read one page from The Jobs API without following redirects."""
+"""Read bounded pages from The Jobs API without following redirects."""
 
 import argparse
 import http.client
@@ -17,6 +17,18 @@ def search(args):
     if args.remote:
         query["remote"] = "true"
 
+    region = getattr(args, "region", None)
+    if region:
+        query[{"US": "state", "CA": "province"}.get(args.country, "region")] = region
+    for field in ("employment_type", "work_arrangement", "employer", "q", "window",
+                  "career_level", "skill", "has_salary"):
+        value = getattr(args, field, None)
+        if value:
+            if not args.account:
+                raise ValueError(f"{field} requires account mode. Filter the US sample locally instead.")
+            query[field] = "true" if value is True else value
+    if args.account and getattr(args, "text", False):
+        query["description"] = "text"
     path = "/v1/demo/jobs"
     headers = {"Accept": "application/json", "User-Agent": "thejobsapi-skill/1"}
     if args.account:
@@ -48,8 +60,48 @@ def search(args):
         "id", "title", "organization", "url", "locations",
         "remote", "work_arrangement", "salary", "posted_at",
     )
+    fields += ("country", "employment_types", "first_seen_at", "valid_through", "source")
+    if getattr(args, "text", False):
+        fields += ("description_text",)
     data["jobs"] = [{k: job.get(k) for k in fields} for job in data["jobs"]]
     return {k: data[k] for k in ("sample", "jobs", "next_cursor") if k in data}
+
+
+def collect(args):
+    """Read a bounded set of pages, preserving the cursor for any remaining work."""
+    seen, cursors = set(), set()
+    rows = []
+    cursor = args.cursor
+    if cursor:
+        cursors.add(cursor)
+    for index in range(args.pages):
+        page = search(argparse.Namespace(**{**vars(args), "cursor": cursor}))
+        if not args.account:
+            sample = page.get("sample")
+            if not isinstance(sample, dict) or not sample.get("refreshed_at"):
+                raise ValueError("Missing sample metadata.")
+            marker = (sample["refreshed_at"], sample.get("matched"))
+            if index and marker != first:
+                raise ValueError("The sample refreshed. Restart from the first page.")
+            first = marker
+        for job in page["jobs"]:
+            if not isinstance(job["id"], (int, str)) or not job["id"]:
+                raise ValueError("Missing posting ID.")
+            if job["id"] not in seen:
+                seen.add(job["id"])
+                rows.append(job)
+        cursor = page.get("next_cursor")
+        if not cursor:
+            if not args.account and not args.cursor and len(rows) != sample.get("matched"):
+                raise ValueError("Incomplete sample. Retry from the first page.")
+            break
+        if not isinstance(cursor, str) or cursor in cursors:
+            raise ValueError("Invalid or repeated pagination cursor.")
+        cursors.add(cursor)
+    return {**page, "jobs": rows, "pages_read": index + 1,
+            "filters": {k: v for k, v in vars(args).items() if k not in ("limit", "pages", "cursor", "text")},
+            "mode": "account" if args.account else "sample", "country": args.country,
+            "complete": not cursor and not args.cursor}
 
 
 def main():
@@ -61,11 +113,25 @@ def main():
     parser.add_argument("--remote", action="store_true")
     parser.add_argument("--limit", type=int, default=5)
     parser.add_argument("--cursor")
+    parser.add_argument("--region", help="State, province or region in the selected country")
+    parser.add_argument("--pages", type=int, default=1, help="Maximum page requests")
+    parser.add_argument("--text", action="store_true", help="Include employer descriptions")
+    parser.add_argument("--employment-type", choices="FULL_TIME PART_TIME TEMPORARY INTERN PER_DIEM VOLUNTEER CONTRACTOR".split())
+    parser.add_argument("--work-arrangement", choices=["remote", "hybrid", "on_site"])
+    parser.add_argument("--career-level", choices=["junior", "mid", "senior", "manager", "executive"])
+    parser.add_argument("--window", choices="1h 24h 7d 14d 30d 90d 6m".split())
+    parser.add_argument("--has-salary", action="store_true")
+    for flag in ("q", "skill", "employer"):
+        parser.add_argument("--" + flag)
     args = parser.parse_args()
+    if args.pages < 1:
+        parser.error("Request at least one page.")
+    if args.remote and args.work_arrangement in ("hybrid", "on_site"):
+        parser.error("Choose one arrangement.")
     if not 1 <= args.limit <= 100:
         parser.error("Choose a page size from 1 to 100.")
     try:
-        print(json.dumps(search(args), ensure_ascii=False))
+        print(json.dumps(collect(args), ensure_ascii=False))
     except (OSError, http.client.HTTPException, json.JSONDecodeError):
         sys.exit("Could not read a JSON response from The Jobs API.")
     except (ValueError, RuntimeError) as error:

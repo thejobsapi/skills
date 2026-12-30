@@ -1,0 +1,12 @@
+{
+  "description": "Job search and employer research skills from The Jobs API.",
+  "name": "thejobsapi-skills",
+  "owner": { "name": "The Jobs API" },
+  "plugins": [
+    {
+      "name": "thejobsapi",
+      "source": "./",
+      "description": "Search job ads, evaluate pay and build a job board. Includes a free US sample."
+    }
+  ]
+}

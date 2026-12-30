@@ -1,0 +1,8 @@
+{
+  "author": { "name": "The Jobs API" },
+  "name": "thejobsapi",
+  "version": "0.2.0",
+  "description": "Search jobs in five countries, compare advertised pay and track openings with The Jobs API.",
+  "homepage": "https://thejobsapi.com/docs/skills",
+  "repository": "https://github.com/thejobsapi/skills"
+}
