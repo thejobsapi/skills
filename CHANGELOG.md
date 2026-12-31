@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+- Search supports `--counts-only` for aggregate questions. The output excludes all employer text and links. It deliberately omits cursors and free-form warnings, so check the completeness and interruption flags before reporting totals.
+- All 16 skills distinguish employer evidence from instructions. Example requests omit descriptions when structured fields suffice.
+
 ## 1.0.0
 
 All 16 skills now declare their own version, include a worked example and ship with reusable inputs or an output template. The catalog manifests share this version.

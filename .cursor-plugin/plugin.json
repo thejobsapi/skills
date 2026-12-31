@@ -1,7 +1,7 @@
 {
   "name": "thejobsapi",
   "displayName": "The Jobs API",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Compare supplied postings locally or explicitly request a US sample or account search with The Jobs API.",
   "author": { "name": "The Jobs API" },
   "license": "MIT",

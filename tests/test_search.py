@@ -4,7 +4,7 @@ import unittest
 from argparse import Namespace
 from unittest.mock import patch
 
-from skills.thejobsapi.scripts.search import search
+from skills.thejobsapi.scripts.search import counts_only, search
 
 
 def filters(**changes):
@@ -54,6 +54,13 @@ class SearchTest(unittest.TestCase):
                 search(filters())
         self.assertEqual(self.connection.request.call_count, 4)
         self.assertEqual(self.connection.close.call_count, 4)
+
+    def test_counts_exclude_all_external_text(self):
+        page = dict(mode="sample", pages_read=1, complete=False, warning="free text",
+                    jobs=[dict(title="untrusted", organization="unknown", description_text="external")],
+                    sample={"label": "external"}, next_cursor="private", filters={"city": "private"})
+        self.assertEqual(counts_only(page), dict(mode="sample", distinct=1, pages_read=1,
+                                                 complete=False, interrupted=True))
 
     def test_invalid_response_is_not_an_empty_page(self):
         self.connection.getresponse.return_value = Response(b'{"error":"unavailable"}')
