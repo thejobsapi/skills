@@ -3,6 +3,7 @@ name: job-board-builder
 description: Design a jobs API import, search index, incremental updates and closure handling for a job board. Use only with supplied job data or an explicit request for The Jobs API.
 license: MIT
 metadata:
+  version: "1.0.0"
   author: The Jobs API
   tags: "job-search, jobs-api, job-board-builder"
 ---
@@ -16,6 +17,10 @@ metadata:
 Prototype a card with title, organization, locations, employer link, posted time and optional salary. Validate HTTPS links and escape descriptions. Store country plus posting ID as the source key. Keep all worksites on one ad and index each for search.
 
 Review the changes endpoint before importing. Record a starting sequence for each country, backfill active pages and replay events from that sequence. Apply creates and updates idempotently. Hide expired or excluded IDs. Commit rows and next_since together. Test crash replay and duplicate events. Check the account terms for redistribution before publishing.
+
+## Local analysis
+
+For “Which cards have the basic fields needed for a preview?” use the [worked example](references/workflow.md) and [input template](assets/example.json). Run `python3 scripts/analyze.py < assets/example.json` from this folder to check the calculation on fictional data. Replace the example with reviewed rows for the actual task.
 
 ## Optional search with The [Jobs API](https://thejobsapi.com/)
 

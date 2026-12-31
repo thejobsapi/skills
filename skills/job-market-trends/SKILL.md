@@ -3,6 +3,7 @@ name: job-market-trends
 description: Measure changes in job posting volume or skill share over comparable periods and flag coverage gaps. Use only with supplied job data or an explicit request for The Jobs API.
 license: MIT
 metadata:
+  version: "1.0.0"
   author: The Jobs API
   tags: "job-search, jobs-api, job-market-trends"
 ---
@@ -16,6 +17,10 @@ metadata:
 Build dated cohorts from first_seen_at. Compare complete equal UTC weeks captured over time with identical geography, terms, sources and collection rules. Record query versions and outages. A current active search loses expired ads, so use saved observations for historical claims.
 
 For each period divide distinct ads mentioning the skill by all eligible ads with readable text. Show both fractions, missing text and the percentage point change. If the denominator is zero or a week is missing, return insufficient evidence. With a single sample, deliver a baseline only.
+
+## Local analysis
+
+For “How did distinct new ads change across two consecutive complete weeks?” use the [worked example](references/workflow.md) and [input template](assets/example.json). Run `python3 scripts/analyze.py < assets/example.json` from this folder to check the calculation on fictional data. Replace the example with reviewed rows for the actual task.
 
 ## Optional search with The [Jobs API](https://thejobsapi.com/)
 

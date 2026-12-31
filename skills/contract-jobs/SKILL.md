@@ -3,6 +3,7 @@ name: contract-jobs
 description: Compare contract, freelance and fixed-term openings by duration, rate basis and working conditions. Use only with supplied job data or an explicit request for The Jobs API.
 license: MIT
 metadata:
+  version: "1.0.0"
   author: The Jobs API
   tags: "job-search, jobs-api, contract-jobs"
 ---
@@ -16,6 +17,10 @@ metadata:
 Run separate searches for CONTRACTOR and TEMPORARY. Check the text for fixed term, casual, labour hire, contractor and extension language. Keep employee and independent contractor arrangements separate when the terms are explicit.
 
 Build a table with start, end, guaranteed duration, expected hours, rate unit, currency and any stated inclusions. For Australia preserve whether super is included or additional. Only calculate contract value with a known number of paid days. Show the arithmetic.
+
+## Local analysis
+
+For “Which six-month contracts guarantee at least 30 hours a week?” use the [worked example](references/workflow.md) and [input template](assets/example.json). Run `python3 scripts/analyze.py < assets/example.json` from this folder to check the calculation on fictional data. Replace the example with reviewed rows for the actual task.
 
 ## Optional search with The [Jobs API](https://thejobsapi.com/)
 

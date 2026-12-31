@@ -1,0 +1,11 @@
+# Changelog
+
+## 1.0.0
+
+All 16 skills now declare their own version, include a worked example and ship with reusable inputs or an output template. The catalog manifests share this version.
+
+- Thirteen local analysis scripts read reviewed JSON rows from standard input. Each includes fictional records and expected output. Use the examples to check the interpretation of missing evidence before analyzing real records.
+- Search includes a shortlist template. Alerts include paired snapshots. Salary research includes a mix of two-sided and one-sided pay.
+- Offline tests cover packaging, local links, duplicate records, adjustable filters, pagination, alert differences and salary bounds.
+
+These additions leave the hosted API and account permissions unchanged.

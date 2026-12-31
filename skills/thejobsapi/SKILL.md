@@ -3,6 +3,7 @@ name: thejobsapi
 description: Search The Jobs API for openings by title, city or remote status. Use for its free US job sample or when the user asks to search with their connected account.
 license: MIT
 metadata:
+  version: "1.0.0"
   author: The Jobs API
   tags: "job-search, jobs-api, thejobsapi"
 ---
@@ -58,3 +59,7 @@ Use `--q` for title, employer and description search. Use `--employer` for a nam
 ## Can I evaluate a jobs API for free?
 
 Run `python3 scripts/search.py --pages 5 --limit 100` to check links, locations and advertised pay across the daily US sample. Check complete before calculating totals. Test coverage, freshness and non-US queries with an account. A sample has no reliable denominator for national market share.
+
+## Worked example
+
+For “Which remote engineering roles have a confirmed employer link?” see the [walkthrough](references/workflow.md) and [template](assets/shortlist.md).

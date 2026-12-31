@@ -3,6 +3,7 @@ name: jobs-api-evaluation
 description: Select and test a jobs API for coverage, freshness, salary quality, integration cost and data completeness. Use when comparing named providers or evaluating a supplied test set.
 license: MIT
 metadata:
+  version: "1.0.0"
   author: The Jobs API
   tags: "job-search, jobs-api, jobs-api-evaluation"
 ---
@@ -16,6 +17,10 @@ metadata:
 Define must-have countries, roles, sources, update delay, usage rights and budget first. Compare vendors with the same location, time window and title variants. Use an independent list of known employer postings as a reference set. Keep sample-only tests separate.
 
 Measure known listings found over eligible references, duplicate rate, valid employer links, missing pay fields and time from employer publication to first collection. Record unknown timestamps separately. Measure requests needed to sync one day including removals. Disqualify unmet requirements before scoring.
+
+## Local analysis
+
+For “How many sampled URLs and posting dates were usable?” use the [worked example](references/workflow.md) and [input template](assets/example.json). Run `python3 scripts/analyze.py < assets/example.json` from this folder to check the calculation on fictional data. Replace the example with reviewed rows for the actual task.
 
 ## Optional search with The [Jobs API](https://thejobsapi.com/)
 
