@@ -3,6 +3,7 @@ name: resume-job-match
 description: Match résumé evidence against supplied job descriptions or explicitly selected Jobs API listings. Skip general résumé writing and editing.
 license: MIT
 metadata:
+  version: "1.0.0"
   author: The Jobs API
   tags: "job-search, jobs-api, resume-job-match"
 ---
@@ -24,6 +25,10 @@ For example, suppose the posting requires SQL and two years of production experi
 Extract a short list of target titles, skills and nonnegotiable conditions locally. Send only job filters. Keep names, contact details, employers from the résumé and the résumé text out of searches. Use only a location chosen by the user.
 
 For each requirement pair a posting phrase with a specific project or role from the résumé. Mark required, preferred or unclear. Report strong evidence, missing evidence and stated conflicts separately. Rank by satisfied essentials first and retain links. Suggest one truthful edit without inventing years or certifications.
+
+## Local analysis
+
+For “Which required criteria still lack evidence?” use the [worked example](references/workflow.md) and [input template](assets/example.json). Run `python3 scripts/analyze.py < assets/example.json` from this folder to check the calculation on fictional data. Replace the example with reviewed rows for the actual task.
 
 ## Optional search with The [Jobs API](https://thejobsapi.com/)
 

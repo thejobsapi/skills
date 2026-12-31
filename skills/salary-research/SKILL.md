@@ -3,6 +3,7 @@ name: salary-research
 description: Compare employer pay ranges by role, currency and pay period. Use only with supplied job data or an explicit request for The Jobs API.
 license: MIT
 metadata:
+  version: "1.0.0"
   author: The Jobs API
   tags: "job-search, jobs-api, salary-research"
 ---
@@ -37,3 +38,7 @@ Keep filters unchanged when passing next_cursor as cursor. Stop at the request b
 ## Check the denominator
 
 For three distinct postings paying USD 20 to 30 per hour, USD 26 per hour and an undisclosed amount, report disclosure of 2/3. The median lower bound is USD 23 and the median upper bound is USD 28. A second location for the first posting leaves both figures unchanged. If the export was filtered to jobs with pay, mark disclosure unknown.
+
+## Worked example
+
+For “What is the median range for two hourly listings plus one minimum-only ad?” see the [walkthrough](references/workflow.md) and [template](assets/example.json).

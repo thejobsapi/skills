@@ -3,6 +3,7 @@ name: hiring-intelligence
 description: Identify employers advertising a particular role and break down current openings by location and job family. Use only with supplied job data or an explicit request for The Jobs API.
 license: MIT
 metadata:
+  version: "1.0.0"
   author: The Jobs API
   tags: "job-search, jobs-api, hiring-intelligence"
 ---
@@ -16,6 +17,10 @@ metadata:
 Group by the supplied employer name. Keep subsidiaries separate unless a shared organization ID or the employer confirms the relationship. Count distinct posting IDs once per employer, including ads that list several worksites.
 
 Summarize total ads, distinct named cities, first collection span and two representative links per leading employer. Put unknown employers in a separate count. Compare a broad technician search with the requested specialty before drawing conclusions.
+
+## Local analysis
+
+For “How many ads and distinct cities does each employer have?” use the [worked example](references/workflow.md) and [input template](assets/example.json). Run `python3 scripts/analyze.py < assets/example.json` from this folder to check the calculation on fictional data. Replace the example with reviewed rows for the actual task.
 
 ## Optional search with The [Jobs API](https://thejobsapi.com/)
 

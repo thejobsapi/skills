@@ -16,6 +16,17 @@ python3 skills/salary-research/scripts/pay.py < jobs.json
 
 Check the refresh time and completeness before comparing results. The sample rotates daily. Each job links back to its employer. A sample can test a workflow but cannot establish local supply.
 
+## Try a local comparison
+
+From the repository root, use Python 3.10+ to check a fictional comparison or run the offline tests.
+
+```sh
+python3 skills/job-location-compare/scripts/analyze.py < skills/job-location-compare/assets/example.json
+python3 -m unittest discover -s tests
+```
+
+The example returns two located ads, including one shared by Ottawa and Toronto. See the [workflow](skills/job-location-compare/references/workflow.md) for the input format. Each skill has its own `references/workflow.md` and `assets/`. The local analysis scripts take reviewed facts, so map the relevant evidence before running them. See the [changelog](CHANGELOG.md).
+
 ## Choose a skill
 
 | Skill | When to use it |

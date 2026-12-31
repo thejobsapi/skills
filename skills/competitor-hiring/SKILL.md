@@ -3,6 +3,7 @@ name: competitor-hiring
 description: Compare named employers' public job listings by department, location and seniority using matched search conditions. Use only with supplied job data or an explicit request for The Jobs API.
 license: MIT
 metadata:
+  version: "1.0.0"
   author: The Jobs API
   tags: "job-search, jobs-api, competitor-hiring"
 ---
@@ -16,6 +17,10 @@ metadata:
 Run one query per employer. Use the same country, date boundaries and role definitions. Check the organization on each result for substring matches, agency ads or franchisees. Record excluded aliases and count unknown seniority separately.
 
 Show distinct ads and share by job family for each employer. Include the denominator, unclassified ads and a source link per family. If the sample is truncated or the employers use different hiring systems, disclose the coverage difference. Avoid inferring confidential plans or employee turnover.
+
+## Local analysis
+
+For “How much of each retailer’s advertising is for engineering?” use the [worked example](references/workflow.md) and [input template](assets/example.json). Run `python3 scripts/analyze.py < assets/example.json` from this folder to check the calculation on fictional data. Replace the example with reviewed rows for the actual task.
 
 ## Optional search with The [Jobs API](https://thejobsapi.com/)
 

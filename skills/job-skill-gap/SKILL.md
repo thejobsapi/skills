@@ -3,6 +3,7 @@ name: job-skill-gap
 description: Build a study plan by comparing a syllabus or personal skill inventory with recurring requirements in job descriptions. Use only with supplied job data or an explicit request for The Jobs API.
 license: MIT
 metadata:
+  version: "1.0.0"
   author: The Jobs API
   tags: "job-search, jobs-api, job-skill-gap"
 ---
@@ -16,6 +17,10 @@ metadata:
 Keep the syllabus local. Fetch descriptions using a role and location search without a skill filter so the baseline includes jobs that omit the skill. Define a small alias map and distinguish SQL from NoSQL, Java from JavaScript and C from C++.
 
 Count each skill once per ad. Split required from preferred and report missing descriptions. For each gap give a frequency, example link and one assessable exercise. Report employers represented so a single large recruiter does not dominate unnoticed.
+
+## Local analysis
+
+For “How often is SQL required rather than preferred?” use the [worked example](references/workflow.md) and [input template](assets/example.json). Run `python3 scripts/analyze.py < assets/example.json` from this folder to check the calculation on fictional data. Replace the example with reviewed rows for the actual task.
 
 ## Optional search with The [Jobs API](https://thejobsapi.com/)
 

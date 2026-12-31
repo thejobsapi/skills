@@ -3,6 +3,7 @@ name: internship-finder
 description: Find internships, placements, co-ops or working student roles by term, enrollment rules and application deadline. Use only with supplied job data or an explicit request for The Jobs API.
 license: MIT
 metadata:
+  version: "1.0.0"
   author: The Jobs API
   tags: "job-search, jobs-api, internship-finder"
 ---
@@ -16,6 +17,10 @@ metadata:
 Search local terms separately. In Germany check Praktikum, Pflichtpraktikum and Werkstudent. In Canada add co-op and stagiaire. In the UK include industrial placement. Use employment_type=INTERN as a second pass because a title may carry the only signal.
 
 Extract the start and end month, enrollment requirement, language, deadline and application link. Separate working student jobs from fixed-term placements. Exclude ads mentioning supervising interns unless the advertised role itself is a placement. Confirm the year in the posting.
+
+## Local analysis
+
+For “Which placements accept a student who is currently enrolled and can start in June?” use the [worked example](references/workflow.md) and [input template](assets/example.json). Run `python3 scripts/analyze.py < assets/example.json` from this folder to check the calculation on fictional data. Replace the example with reviewed rows for the actual task.
 
 ## Optional search with The [Jobs API](https://thejobsapi.com/)
 

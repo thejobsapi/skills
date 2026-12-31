@@ -3,6 +3,7 @@ name: remote-jobs
 description: Find remote jobs and check residency, time zone, travel and office requirements from the posting. Use only with supplied job data or an explicit request for The Jobs API.
 license: MIT
 metadata:
+  version: "1.0.0"
   author: The Jobs API
   tags: "job-search, jobs-api, remote-jobs"
 ---
@@ -16,6 +17,10 @@ metadata:
 Read the location labels and the work policy paragraph together. Pull the shortest supporting phrase for permitted residence, working hours, office frequency and travel. Distinguish where payroll is offered from when the team meets.
 
 Group links into eligible on stated geography, incompatible, and needs confirmation. A role marked remote with monthly London visits goes in the visit group even if the location array has no office. Ask whether the candidate can travel before ruling it out.
+
+## Local analysis
+
+For “Can a UK resident work without office visits?” use the [worked example](references/workflow.md) and [input template](assets/example.json). Run `python3 scripts/analyze.py < assets/example.json` from this folder to check the calculation on fictional data. Replace the example with reviewed rows for the actual task.
 
 ## Optional search with The [Jobs API](https://thejobsapi.com/)
 

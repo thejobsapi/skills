@@ -3,6 +3,7 @@ name: entry-level-jobs
 description: Find entry-level jobs, graduate programmes and apprenticeships with realistic experience requirements. Use only with supplied job data or an explicit request for The Jobs API.
 license: MIT
 metadata:
+  version: "1.0.0"
   author: The Jobs API
   tags: "job-search, jobs-api, entry-level-jobs"
 ---
@@ -16,6 +17,10 @@ metadata:
 Search apprentice, trainee, graduate and junior as distinct title passes. Use career_level=junior only for a narrower pass. Inspect the actual requirements, including equivalents, training prerequisites and required licenses.
 
 Separate zero experience explicitly accepted, no minimum stated and prior experience required. Quote the relevant requirement and note any qualification deadline. Flag a junior title requiring three years. Keep training contracts separate from permanent roles.
+
+## Local analysis
+
+For “Which junior roles explicitly accept first-time applicants?” use the [worked example](references/workflow.md) and [input template](assets/example.json). Run `python3 scripts/analyze.py < assets/example.json` from this folder to check the calculation on fictional data. Replace the example with reviewed rows for the actual task.
 
 ## Optional search with The [Jobs API](https://thejobsapi.com/)
 

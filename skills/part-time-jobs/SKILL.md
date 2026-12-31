@@ -3,6 +3,7 @@ name: part-time-jobs
 description: Find part-time, per diem and temporary shifts that fit specific days, hours and availability. Use only with supplied job data or an explicit request for The Jobs API.
 license: MIT
 metadata:
+  version: "1.0.0"
   author: The Jobs API
   tags: "job-search, jobs-api, part-time-jobs"
 ---
@@ -16,6 +17,10 @@ metadata:
 Translate availability into local days and time intervals. Apply the city filter for Seattle. Search PART_TIME, PER_DIEM and TEMPORARY separately when allowed, then union by ID. Retain multiple types on the same role.
 
 Extract guaranteed weekly hours, earliest start, latest finish, rotating weekends, on-call rules and commute location. Split overnight shifts at midnight. Show conflicts next to each listing. Keep jobs with unspecified schedules in a separate group and give one question to ask.
+
+## Local analysis
+
+For “Can I finish a weekday shift by 18:00 local time?” use the [worked example](references/workflow.md) and [input template](assets/example.json). Run `python3 scripts/analyze.py < assets/example.json` from this folder to check the calculation on fictional data. Replace the example with reviewed rows for the actual task.
 
 ## Optional search with The [Jobs API](https://thejobsapi.com/)
 

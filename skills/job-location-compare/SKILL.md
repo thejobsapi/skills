@@ -3,6 +3,7 @@ name: job-location-compare
 description: Compare the same occupation across cities or countries while preserving location precision, currencies and local title variants. Use only with supplied job data or an explicit request for The Jobs API.
 license: MIT
 metadata:
+  version: "1.0.0"
   author: The Jobs API
   tags: "job-search, jobs-api, job-location-compare"
 ---
@@ -16,6 +17,10 @@ metadata:
 Resolve each city with its region and country. Vancouver, BC uses CA and Perth, WA uses AU. Run one request per country and keep original query strings. Invite a typed city and offer matching city and region suggestions from returned locations as the user types.
 
 Count each listing once per city. Report overlaps separately if an ad spans cities. Separate region-only and remote ads from verified city worksites. Show pay in local units, collection date, title translations and page coverage for each city.
+
+## Local analysis
+
+For “How many unique ads cover Toronto and Ottawa combined?” use the [worked example](references/workflow.md) and [input template](assets/example.json). Run `python3 scripts/analyze.py < assets/example.json` from this folder to check the calculation on fictional data. Replace the example with reviewed rows for the actual task.
 
 ## Optional search with The [Jobs API](https://thejobsapi.com/)
 

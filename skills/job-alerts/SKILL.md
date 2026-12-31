@@ -3,6 +3,7 @@ name: job-alerts
 description: Build a saved search that reports newly seen openings without repeating old links or treating a sample rotation as a closure. Use only with supplied job data or an explicit request for The Jobs API.
 license: MIT
 metadata:
+  version: "1.0.0"
   author: The Jobs API
   tags: "job-search, jobs-api, job-alerts"
 ---
@@ -37,3 +38,7 @@ Keep filters unchanged when passing next_cursor as cursor. Stop at the request b
 ## How do I avoid duplicate job alerts?
 
 Keep the posting ID through title edits. Use a separate content fingerprint for changes. A missing ID in a rolling search only means it left the result set. Check closure events before removing it.
+
+## Worked example
+
+For “Which ads appeared since yesterday?” see the [walkthrough](references/workflow.md) and [template](assets/previous.json).
