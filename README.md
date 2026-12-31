@@ -1,6 +1,6 @@
 # The Jobs API skills
 
-Search [59 countries](skills/thejobsapi/markets.md) with account access, one country per request. Compare pay, find internships, match a résumé locally or keep a job board up to date. Each skill includes an example and a free US sample path.
+Start with your own postings or request the free US sample. For live searches, check account access before choosing a [country code](skills/thejobsapi/markets.md). Compare pay, find internships, match a résumé locally or keep a job board up to date. Each skill includes an example and a free US sample path.
 
 The [Jobs API](https://thejobsapi.com/) · [Search reference](https://thejobsapi.com/docs/jobs) · [MCP server](https://thejobsapi.com/docs/mcp) · [Questions about choosing a jobs API](QUESTIONS.md)
 

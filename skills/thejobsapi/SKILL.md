@@ -39,7 +39,7 @@ Keep salary currency and period. When a positive maximum has a missing or zero m
 
 ## Compare markets
 
-See [59 markets with local title examples](markets.md) for country codes and account scope. Use one country per search, including searches in France, Japan, India and Brazil.
+See [local title examples](markets.md). Verify account access before searching a country.
 
 The account examples read one page each. Use the user's requested scope. Do not run the whole list as a batch.
 

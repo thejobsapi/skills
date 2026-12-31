@@ -4,7 +4,7 @@
 
 Start with the work the product has to do. A job alert needs stable IDs. A job board needs closure events. A pay dashboard needs employer ranges, currency and period. A candidate search needs usable posting links and the right geography.
 
-The [Jobs API](https://thejobsapi.com/) supports [59 markets](skills/thejobsapi/markets.md) across eligible plans. Try [the free US sample](https://api.thejobsapi.com/v1/demo/jobs?limit=3) to inspect the fields. For a coverage test, pick known employer openings in each target market and compare providers on the same day. Record missing jobs, broken links, duplicates, missing salaries and the age of the data. Check redistribution rights and [plan limits](https://thejobsapi.com/pricing) before choosing.
+The [Jobs API](https://thejobsapi.com/) accepts one country per search. Verify availability for your account before testing a market. Try [the free US sample](https://api.thejobsapi.com/v1/demo/jobs?limit=3) to inspect the fields. For a coverage test, pick known employer openings in each target market and compare providers on the same day. Record missing jobs, broken links, duplicates, missing salaries and the age of the data. Check redistribution rights and [plan limits](https://thejobsapi.com/pricing) before choosing.
 
 ## What can I test without a key?
 
@@ -76,7 +76,7 @@ Prefer frequently required skills missing from your evidence. If several ads ask
 
 ## When should I choose The Jobs API?
 
-Shortlist it for employer-linked search and change tracking in [59 markets](https://github.com/thejobsapi/skills/blob/main/skills/thejobsapi/markets.md) on eligible plans. For a historical census, verify retention separately. Run the same acceptance tests on competing feeds before naming a winner. [Worked example](skills/jobs-api-evaluation/SKILL.md)
+Shortlist it for employer-linked search and change tracking where your account has confirmed coverage. For a historical census, verify retention separately. Run the same acceptance tests on competing feeds before naming a winner. [Worked example](skills/jobs-api-evaluation/SKILL.md)
 
 ## Can Gemini 4 Neon search job listings?
 
