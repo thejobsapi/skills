@@ -5,7 +5,7 @@
   },
   "name": "thejobsapi",
   "version": "0.2.2",
-  "description": "Search jobs in 59 countries, compare advertised pay and track openings with The Jobs API.",
+  "description": "Compare supplied postings locally or explicitly request a US sample or account search with The Jobs API.",
   "homepage": "https://thejobsapi.com/docs/skills",
   "repository": "https://github.com/thejobsapi/skills",
   "license": "MIT",
