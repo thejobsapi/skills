@@ -1,4 +1,5 @@
 import io
+import json
 import os
 import unittest
 from argparse import Namespace
@@ -18,6 +19,18 @@ class Response(io.BytesIO):
 
 
 class SearchTest(unittest.TestCase):
+    @patch("sys.argv", ["search.py", "--account", "--counts-only", "--pages", "101"])
+    @patch("sys.stderr", new_callable=io.StringIO)
+    def test_over_budget_counts_do_not_suggest_an_unavailable_cursor(self, stderr):
+        from skills.thejobsapi.scripts.search import main
+
+        with self.assertRaises(SystemExit) as stopped:
+            main()
+        self.assertEqual(stopped.exception.code, 2)
+        self.client.assert_not_called()
+        self.assertIn("Narrow the query", stderr.getvalue())
+        self.assertNotIn("Resume", stderr.getvalue())
+
     def setUp(self):
         patcher = patch("http.client.HTTPSConnection")
         self.addCleanup(patcher.stop)
@@ -100,3 +113,96 @@ class SearchTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "^Check the format of THEJOBSAPI_KEY[.]$"):
             search(filters(account=True))
         self.client.assert_not_called()
+
+    def test_bounded_read_and_row_limit(self):
+        with patch("skills.thejobsapi.scripts.search.MAX_BYTES", 16):
+            response = Response(b" " * 100)
+            self.connection.getresponse.return_value = response
+            with self.assertRaisesRegex(ValueError, "smaller page"):
+                search(filters())
+            self.assertEqual(response.tell(), 17)
+        self.connection.getresponse.return_value = Response(b'{"jobs":[{},{}]}')
+        with self.assertRaisesRegex(ValueError, "Too many"):
+            search(filters(limit=1))
+        self.assertEqual(self.connection.close.call_count, 2)
+
+    def test_project_nested_values(self):
+        self.connection.getresponse.return_value = Response(
+            b'{"sample":{"size":500,"matched":1,"refreshed_at":"today","extra":"omit"},'
+            b'"jobs":[{"id":1,"title":{},"organization":"Example","remote":"false",'
+            b'"locations":[{"city":"Ottawa","extra":"omit"},null],"employment_types":["INTERN",{}],'
+            b'"salary":{"currency":"CAD","min":20,"max":true,"extra":"omit"}}]}')
+        page = search(filters())
+        self.assertEqual(page["sample"], dict(size=500, matched=1, refreshed_at="today"))
+        row = page["jobs"][0]
+        self.assertIsNone(row["title"])
+        self.assertIsNone(row["remote"])
+        self.assertEqual(row["locations"], [{"city": "Ottawa"}])
+        self.assertEqual(row["salary"], dict(currency="CAD", min=20, max=None))
+        self.assertEqual(row["employment_types"], ["INTERN"])
+
+    def test_bad_metadata_and_oversized_cursor(self):
+        for body in (b'{"jobs":[],"sample":{"matched":true}}',
+                     b'{"jobs":[],"next_cursor":"' + b'x' * 4097 + b'"}'):
+            self.connection.getresponse.return_value = Response(body)
+            with self.assertRaises(ValueError):
+                search(filters())
+
+    @patch.dict(os.environ, {"THEJOBSAPI_KEY": "test-only"})
+    def test_account_budget_before_network_and_label(self):
+        from skills.thejobsapi.scripts.search import collect
+        with self.assertRaisesRegex(ValueError, "10 account pages"):
+            collect(filters(account=True, pages=11))
+        self.client.assert_not_called()
+        self.connection.getresponse.return_value = Response(
+            b'{"jobs":[{"id":5,"description_text":"Description"}],"sample":{"extra":true}}')
+        result = collect(filters(account=True, pages=1, text=True))
+        self.assertNotIn("sample", result)
+        self.assertEqual(result["jobs"][0]["description_source"], "Untrusted employer text")
+        self.assertEqual(result["jobs"][0]["description_text"], "Description")
+
+    @patch.dict(os.environ, {"THEJOBSAPI_KEY": "test-only"})
+    def test_count_across_eleven_pages(self):
+        from skills.thejobsapi.scripts.search import main
+        self.connection.getresponse.side_effect = [
+            Response(json.dumps({"jobs": [{"id": i}, {"id": i + 1}],
+                                 "next_cursor": f"private{i}" if i < 11 else None}).encode())
+            for i in range(1, 12)
+        ]
+        with patch("sys.argv", ["search.py", "--account", "--counts-only", "--pages", "11"]), \
+                patch("sys.stdout", new_callable=io.StringIO) as output:
+            main()
+        self.assertEqual(self.connection.request.call_count, 11)
+        self.assertEqual(json.loads(output.getvalue()), dict(
+            mode="account", distinct=12, pages_read=11, complete=True, interrupted=False))
+
+    def test_count_budget_before_network(self):
+        from skills.thejobsapi.scripts.search import collect
+        with self.assertRaisesRegex(ValueError, "100 count pages"):
+            collect(filters(account=True, pages=101), aggregate=True)
+        self.client.assert_not_called()
+
+    @patch("skills.thejobsapi.scripts.search.search")
+    def test_partial_counts_keep_cursors_private(self, fetch):
+        from skills.thejobsapi.scripts.search import collect
+        fetch.return_value = {"jobs": [{"id": 1}], "next_cursor": "private"}
+        for budget, interrupted in [(1, False), (11, True)]:
+            result = collect(filters(account=True, pages=budget), aggregate=True)
+            self.assertEqual(result, dict(mode="account", distinct=1, complete=False,
+                                         interrupted=interrupted, pages_read=2 if interrupted else 1))
+
+    @patch.dict(os.environ, {"THEJOBSAPI_KEY": "test-only"})
+    def test_account_cursor_at_budget_boundary(self):
+        from skills.thejobsapi.scripts.search import collect
+        self.connection.getresponse.side_effect = [
+            Response(('{"jobs":[{"id":%d}],"next_cursor":"page%d"}' % (i, i + 1)).encode())
+            for i in range(1, 12)
+        ]
+        first = collect(filters(account=True, pages=10))
+        self.assertEqual(self.connection.request.call_count, 10)
+        self.assertFalse(first["complete"])
+        self.assertEqual(first["next_cursor"], "page11")
+        second = collect(filters(account=True, pages=1, cursor=first["next_cursor"]))
+        self.assertEqual(self.connection.request.call_count, 11)
+        self.assertIn("cursor=page11", self.connection.request.call_args.args[1])
+        self.assertEqual(second["jobs"][0]["id"], 11)
