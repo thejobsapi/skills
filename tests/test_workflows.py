@@ -130,6 +130,7 @@ class ReviewCases(unittest.TestCase):
         result = collect(filters(pages=3))
         self.assertFalse(result["complete"])
         self.assertEqual(result["pages_read"], 1)
+        self.assertEqual(result["requests_attempted"], 2)
         self.assertEqual(result["next_cursor"], "B")
         self.assertEqual(result["jobs"][0]["id"], "1")
         self.assertIn("Retry-After: 60", result["warning"])

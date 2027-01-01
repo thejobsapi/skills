@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.3
+
+- Search reports request attempts separately from completed pages, including timeouts and rate limits.
+
 ## 1.1.2
 
 - Search limits responses to 8 MiB per page and projects posting and sample fields. Account listings accept up to ten pages per invocation. Counts support up to 100 approved pages, retaining distinct IDs across pages without accumulating job records. In listing mode, use the returned cursor to continue with approval. Count-only runs omit cursors and cannot resume. Narrow the query if needed.
