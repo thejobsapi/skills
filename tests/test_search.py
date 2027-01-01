@@ -97,11 +97,11 @@ class SearchTest(unittest.TestCase):
         self.connection.request.assert_called_once()
 
     def test_counts_exclude_all_external_text(self):
-        page = dict(mode="sample", pages_read=1, complete=False, warning="free text",
+        page = dict(mode="sample", pages_read=1, requests_attempted=2, complete=False, warning="free text",
                     jobs=[dict(title="untrusted", organization="unknown", description_text="external")],
                     sample={"label": "external"}, next_cursor="private", filters={"city": "private"})
         self.assertEqual(counts_only(page), dict(mode="sample", distinct=1, pages_read=1,
-                                                 complete=False, interrupted=True))
+                                                 complete=False, interrupted=True, requests_attempted=2))
 
     def test_invalid_response_is_not_an_empty_page(self):
         self.connection.getresponse.return_value = Response(b'{"error":"unavailable"}')
@@ -174,7 +174,38 @@ class SearchTest(unittest.TestCase):
             main()
         self.assertEqual(self.connection.request.call_count, 11)
         self.assertEqual(json.loads(output.getvalue()), dict(
-            mode="account", distinct=12, pages_read=11, complete=True, interrupted=False))
+            mode="account", distinct=12, pages_read=11, requests_attempted=11, complete=True, interrupted=False))
+
+    @patch.dict(os.environ, {"THEJOBSAPI_KEY": "test-only"})
+    @patch("sys.argv", ["search.py", "--account", "--counts-only", "--pages", "3"])
+    def test_failed_attempts_count_without_leaking_request_fields(self):
+        from skills.thejobsapi.scripts.search import main
+        first = Response(b'{"jobs":[{"id":1}],"next_cursor":"private"}')
+        self.connection.getresponse.side_effect = [first, TimeoutError("private")]
+        with self.assertRaises(SystemExit) as failure:
+            main()
+        self.assertIn("requests_attempted=2", str(failure.exception))
+        self.assertNotIn("private", str(failure.exception))
+        self.assertEqual(self.connection.request.call_count, 2)
+
+    @patch("sys.argv", ["search.py", "--account"])
+    @patch.dict(os.environ, {}, clear=True)
+    def test_no_key_costs_no_requests(self):
+        from skills.thejobsapi.scripts.search import main
+        with self.assertRaisesRegex(SystemExit, "requests_attempted=0"):
+            main()
+        self.client.assert_not_called()
+
+    @patch.dict(os.environ, {"THEJOBSAPI_KEY": "test-only"})
+    def test_partial_account_count_includes_rate_limit(self):
+        from skills.thejobsapi.scripts.search import collect
+        limited = Response(b"")
+        limited.status = 429
+        first = Response(b'{"jobs":[{"id":1}],"next_cursor":"private"}')
+        self.connection.getresponse.side_effect = [first, limited]
+        result = collect(filters(account=True, pages=3), aggregate=True)
+        self.assertEqual(result, dict(mode="account", distinct=1, pages_read=1,
+                                      requests_attempted=2, interrupted=True, complete=False))
 
     def test_count_budget_before_network(self):
         from skills.thejobsapi.scripts.search import collect
@@ -185,11 +216,15 @@ class SearchTest(unittest.TestCase):
     @patch("skills.thejobsapi.scripts.search.search")
     def test_partial_counts_keep_cursors_private(self, fetch):
         from skills.thejobsapi.scripts.search import collect
-        fetch.return_value = {"jobs": [{"id": 1}], "next_cursor": "private"}
+        def repeat(args, *, tally):
+            tally.attempts += 1
+            return {"jobs": [{"id": 1}], "next_cursor": "private"}
+        fetch.side_effect = repeat
         for budget, interrupted in [(1, False), (11, True)]:
             result = collect(filters(account=True, pages=budget), aggregate=True)
             self.assertEqual(result, dict(mode="account", distinct=1, complete=False,
-                                         interrupted=interrupted, pages_read=2 if interrupted else 1))
+                                         interrupted=interrupted, pages_read=2 if interrupted else 1,
+                                         requests_attempted=2 if interrupted else 1))
 
     @patch.dict(os.environ, {"THEJOBSAPI_KEY": "test-only"})
     def test_account_cursor_at_budget_boundary(self):
