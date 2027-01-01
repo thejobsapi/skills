@@ -147,3 +147,19 @@ class SearchTest(unittest.TestCase):
         self.assertNotIn("sample", result)
         self.assertEqual(result["jobs"][0]["description_source"], "Untrusted employer text")
         self.assertEqual(result["jobs"][0]["description_text"], "Description")
+
+    @patch.dict(os.environ, {"THEJOBSAPI_KEY": "test-only"})
+    def test_account_cursor_at_budget_boundary(self):
+        from skills.thejobsapi.scripts.search import collect
+        self.connection.getresponse.side_effect = [
+            Response(('{"jobs":[{"id":%d}],"next_cursor":"page%d"}' % (i, i + 1)).encode())
+            for i in range(1, 12)
+        ]
+        first = collect(filters(account=True, pages=10))
+        self.assertEqual(self.connection.request.call_count, 10)
+        self.assertFalse(first["complete"])
+        self.assertEqual(first["next_cursor"], "page11")
+        second = collect(filters(account=True, pages=1, cursor=first["next_cursor"]))
+        self.assertEqual(self.connection.request.call_count, 11)
+        self.assertIn("cursor=page11", self.connection.request.call_args.args[1])
+        self.assertEqual(second["jobs"][0]["id"], 11)
