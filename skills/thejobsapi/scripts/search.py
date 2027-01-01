@@ -98,6 +98,9 @@ def search(args):
     data["jobs"] = [{k: job.get(k) for k in fields} for job in data["jobs"]]
     for row in data["jobs"]:
         row["url"] = safe_url(row.get("url"))
+        # Syntax checks identify a destination, never a verified employer.
+        row["destination_host"] = urlsplit(row["url"]).hostname if row["url"] else None
+        row["link_source"] = "API-provided" if row["url"] else None
     return {k: data[k] for k in ("sample", "jobs", "next_cursor") if k in data}
 
 

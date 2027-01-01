@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+- Search derives the destination hostname from each usable URL. Returned links carry an API-provided label. The helper never requests those destinations.
+- The trends helper now takes a JSON object with weekly coverage records and rows. Migrate older arrays using the [input example](skills/job-market-trends/assets/example.json). An absent week needs explicit confirmation of complete coverage and zero records.
+- Each package includes a local quick start, evidence guide and reporting layout. Account instructions explain query budgets and credential handling.
+
 ## 1.0.1
 
 - Search supports `--counts-only` for aggregate questions. The output excludes all employer text and links. It deliberately omits cursors and free-form warnings, so check the completeness and interruption flags before reporting totals.
