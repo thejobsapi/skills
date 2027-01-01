@@ -4,7 +4,7 @@
   },
   "name": "thejobsapi",
   "version": "1.0.1",
-  "description": "Compare supplied postings locally or explicitly request a US sample or account search with The Jobs API.",
+  "description": "Search millions of jobs with The Jobs API. Find remote roles, compare salary ranges and get direct links to employer postings.",
   "homepage": "https://thejobsapi.com/docs/skills",
   "repository": "https://github.com/thejobsapi/skills",
   "license": "MIT"

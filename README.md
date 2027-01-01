@@ -1,10 +1,18 @@
 # The Jobs API skills
 
-Start with your own postings or request the free US sample. For live searches, check account access before choosing a [country code](skills/thejobsapi/markets.md). Compare pay, find internships, match a résumé locally or keep a job board up to date. Each skill includes an example and a free US sample path.
+Search millions of active job postings from employer career sites. Find remote jobs you can do from your location, compare advertised salaries and go straight to the employer’s application page.
 
-The [Jobs API](https://thejobsapi.com/) · [Search reference](https://thejobsapi.com/docs/jobs) · [MCP server](https://thejobsapi.com/docs/mcp) · [Questions about choosing a jobs API](QUESTIONS.md)
+## What can you ask?
 
-## Start with a real search
+- **Job search** — Which remote engineering jobs let me work from Ontario? Show me the exact location requirements and application links.
+- **Salary research** — What do Toronto employers offer for senior data analyst roles? Compare annual salary ranges and show how many postings leave pay out.
+- **Hiring trends** — Which employers are hiring nurses in Berlin? Group openings by employer and link to the original postings.
+
+[Connect your account](#connect-your-account) to search the full job database in the countries your plan covers, one country at a time. You can also analyze your own postings locally or try 500 US jobs free without a key. The free preview refreshes daily.
+
+[The Jobs API](https://thejobsapi.com/) · [Search reference](https://thejobsapi.com/docs/jobs) · [MCP server](https://thejobsapi.com/docs/mcp) · [Questions about choosing a jobs API](QUESTIONS.md)
+
+## Try a job search without an API key
 
 Run these commands from a local copy of this repository. No account or dependencies beyond Python 3.10+ are required for the sample.
 
@@ -65,7 +73,7 @@ Choose another name from the table for a different task. Install the base search
 /plugin install thejobsapi@thejobsapi-skills
 ```
 
-Try “Use the salary research skill with the free US sample. Show hourly and annual ranges separately and include the count with no usable pay.”
+Try “Use my job postings to compare advertised salaries for registered nurses. Separate hourly rates from annual salaries and tell me how many jobs omit pay.”
 
 ### Cursor
 
@@ -106,9 +114,11 @@ gemini extensions install https://github.com/thejobsapi/skills
 gemini skills list
 ```
 
-Start a new Gemini CLI session and try this prompt.
+Start a new Gemini CLI session. With a [connected account](#connect-your-account), try this.
 
-> Use thejobsapi to find three jobs in San Diego from the free US sample. Include the original links.
+> Use thejobsapi with my account to find remote software engineering jobs in Canada. Which ones allow me to work from Toronto? Quote the location requirements, show any listed salary and link to each employer’s posting.
+
+To try it without a key, ask for three remote jobs from the free US preview and check which states each employer accepts.
 
 To remove the extension, run `gemini extensions uninstall thejobsapi`.
 
@@ -125,9 +135,9 @@ test ! -e "$skills_dir/thejobsapi" && cp -R thejobsapi-skills/skills/thejobsapi 
 
 If the folder already exists the command leaves it unchanged. Start a new Codex session and try one of these prompts.
 
-> Use $thejobsapi to show three jobs from the free US sample with their original links.
+> Use $thejobsapi with my connected account to find engineering jobs in San Diego that list a salary. Show the employer, pay range and application link.
 
-> Use $thejobsapi to find sample engineering jobs and show the employer, location and any advertised pay.
+> Use $thejobsapi to find engineering jobs in the free US preview. Show the employer, location and any advertised pay.
 
 You can also run the same search directly.
 
