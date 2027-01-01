@@ -37,6 +37,13 @@ class Packages(unittest.TestCase):
                 self.assertRegex(text, r'(?m)^  version: "[0-9]+\.[0-9]+\.[0-9]+"$')
                 self.assertIn("license: MIT", text)
                 self.assertIn("references/workflow.md", text)
+                self.assertTrue((entry.parent / "README.md").is_file())
+                self.assertIn("references/evidence.md", text)
+                self.assertIn("references/reporting.md", text)
+                report = (entry.parent / "references/reporting.md").read_text()
+                table = [line.count("|") for line in report.splitlines() if line.startswith("|")]
+                self.assertEqual(len(table), 3)
+                self.assertEqual(len(set(table)), 1)
                 for name in ["references", "assets", "scripts"]:
                     self.assertTrue(any((entry.parent / name).iterdir()))
                 for doc in entry.parent.rglob("*.md"):
@@ -55,8 +62,29 @@ class Packages(unittest.TestCase):
                 rows = json.loads((base / "assets/example.json").read_text())
                 expected = json.loads((base / "assets/expected.json").read_text())
                 self.assertEqual(run(base, script.name, data=rows), expected)
-                for bad in [[], [rows[0], rows[0]], [{"id": "?"}]]:
+                entries = rows["rows"] if isinstance(rows, dict) else rows
+                for bad in [[], [entries[0], entries[0]], [{"id": "?"}]]:
                     run(base, script.name, data=bad, ok=False)
+
+    def test_trends_require_both_complete_weeks(self):
+        folder = SKILLS / "job-market-trends"
+        data = json.loads((folder / "assets/example.json").read_text())
+        weekly = data["coverage"]
+        for bad in [{"previous": weekly["previous"]}, {},
+                    *[dict(weekly, current=dict(weekly["current"], **change))
+                      for change in [dict(complete=False), dict(complete="yes"),
+                                     dict(start_utc="2026-06-02"), dict(distinct=True),
+                                     dict(distinct=7), dict(start_utc=None)]]]:
+            run(folder, "analyze.py", data=dict(data, coverage=bad), ok=False)
+        data["rows"].pop(0)
+        run(folder, "analyze.py", data=data, ok=False)
+        weekly["previous"]["distinct"] = 0
+        result = run(folder, "analyze.py", data=data)
+        self.assertIsNone(result["percent"])
+        self.assertEqual(result["change"], 2)
+        weekly["current"]["distinct"] = 0
+        data["rows"] = []
+        self.assertEqual(run(folder, "analyze.py", data=data)["change"], 0)
 
     def test_custom_conditions(self):
         def custom(name, *args):
@@ -71,7 +99,6 @@ class Packages(unittest.TestCase):
     def test_uncertain_inputs(self):
         def analyze(name, **record):
             return run(SKILLS / name, "analyze.py", data=[dict(record, id="A")])
-        self.assertIsNone(analyze("job-market-trends", cohort="current")["percent"])
         self.assertEqual(analyze("job-location-compare", cities="Lima,Lima")["by_city"], {"Lima": 1})
         self.assertEqual(analyze("entry-level-jobs", minimum_years="?", preferred_years="2")[0]["experience"], "unstated")
         self.assertEqual(analyze("part-time-jobs", start="21:00", end="02:00")[0]["decision"], "check overnight")

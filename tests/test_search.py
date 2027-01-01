@@ -55,6 +55,17 @@ class SearchTest(unittest.TestCase):
         self.assertEqual(self.connection.request.call_count, 4)
         self.assertEqual(self.connection.close.call_count, 4)
 
+    def test_link_host_is_derived_without_claiming_employer_verification(self):
+        self.connection.getresponse.return_value = Response(
+            b'{"jobs":[{"url":"https://Jobs.Example.org/apply","link_source":"verified",'
+            b'"destination_host":"unrelated.example"},{"url":"https://user@example.org"}]}')
+        first, invalid = search(filters())["jobs"]
+        self.assertEqual(first["destination_host"], "jobs.example.org")
+        self.assertEqual(first["link_source"], "API-provided")
+        for key in ("destination_host", "link_source", "url"):
+            self.assertIsNone(invalid[key])
+        self.connection.request.assert_called_once()
+
     def test_counts_exclude_all_external_text(self):
         page = dict(mode="sample", pages_read=1, complete=False, warning="free text",
                     jobs=[dict(title="untrusted", organization="unknown", description_text="external")],
