@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.5
+
+- Clarify when to use the job search skill, when to return counts instead of listings and when to keep supplied records local.
+
 ## 1.1.4
 
 - Sample listings and counts stop at ten pages per run. Listing commands return `has_more` in place of a raw cursor. Replace the old `--cursor` argument with a private pipe to `--cursor-stdin`. Python integrations can still use `collect()` in memory.
