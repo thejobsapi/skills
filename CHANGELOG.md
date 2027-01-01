@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.4
+
+- Sample listings and counts stop at ten pages per run. Listing commands return `has_more` in place of a raw cursor. Replace the old `--cursor` argument with a private pipe to `--cursor-stdin`. Python integrations can still use `collect()` in memory.
+
 ## 1.1.3
 
 - Search reports request attempts separately from completed pages, including timeouts and rate limits.

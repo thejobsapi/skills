@@ -31,6 +31,45 @@ class SearchTest(unittest.TestCase):
         self.assertIn("Narrow the query", stderr.getvalue())
         self.assertNotIn("Resume", stderr.getvalue())
 
+    def test_sample_budget_is_enforced_before_listing_or_count_requests(self):
+        from skills.thejobsapi.scripts.search import collect, MAX_SAMPLE_PAGES
+
+        for aggregate in (False, True):
+            for pages in (0, MAX_SAMPLE_PAGES + 1):
+                with self.assertRaisesRegex(ValueError, "sample"):
+                    collect(filters(pages=pages), aggregate=aggregate)
+        self.client.assert_not_called()
+
+    @patch("sys.argv", ["search.py", "--cursor-stdin"])
+    @patch("sys.stdin", io.StringIO("opaque+/=\n"))
+    @patch("sys.stdout", new_callable=io.StringIO)
+    def test_cli_keeps_both_cursors_private(self, stdout):
+        from skills.thejobsapi.scripts.search import main
+
+        self.connection.getresponse.return_value = Response(
+            b'{"jobs":[],"sample":{"refreshed_at":"today","matched":1},"next_cursor":"secret-next"}')
+        main()
+        self.assertIn("cursor=opaque%2B%2F%3D", self.connection.request.call_args.args[1])
+        self.assertNotIn("opaque", stdout.getvalue())
+        self.assertNotIn("secret-next", stdout.getvalue())
+        result = json.loads(stdout.getvalue())
+        self.assertNotIn("next_cursor", result)
+        self.assertTrue(result["has_more"])
+        self.assertFalse(result["complete"])
+
+    @patch("sys.stderr", new_callable=io.StringIO)
+    def test_cli_rejects_invalid_cursors_without_echo(self, stderr):
+        from skills.thejobsapi.scripts.search import main
+
+        for argv, data in [(["--cursor", "secret"], ""), (["--cursor=secret"], ""),
+                           (["--cursor-stdin"], ""), (["--cursor-stdin"], "secret" * 700),
+                           (["--cursor-stdin", "--counts-only"], "secret")]:
+            with patch("sys.argv", ["search.py", *argv]), patch("sys.stdin", io.StringIO(data)):
+                with self.assertRaises(SystemExit):
+                    main()
+        self.assertNotIn("secret", stderr.getvalue())
+        self.client.assert_not_called()
+
     def setUp(self):
         patcher = patch("http.client.HTTPSConnection")
         self.addCleanup(patcher.stop)

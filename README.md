@@ -159,7 +159,7 @@ To run an account search directly from the terminal after following the Codex se
 python3 "$skills_dir/thejobsapi/scripts/search.py" --account --country US --city "San Diego" --limit 5
 ```
 
-The script sends one request to `api.thejobsapi.com` per page. Without `--account` it always uses the free sample and omits credentials. To continue a search, repeat the filters with `--cursor` and the returned `next_cursor`. See the [search documentation](https://thejobsapi.com/docs/jobs) for details.
+The script sends one request to `api.thejobsapi.com` per page. Without `--account` it always uses the free sample and omits credentials. Use `--pages` for automatic pagination. Sample listings and counts allow up to ten pages. The CLI shows `has_more` for listings and keeps cursor values out of its output. Integrations can retain `next_cursor` from `collect()` privately and pipe it to `--cursor-stdin` with the same filters after approval. See the [search documentation](https://thejobsapi.com/docs/jobs) for details.
 
 ## Test
 
