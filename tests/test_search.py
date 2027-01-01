@@ -18,6 +18,18 @@ class Response(io.BytesIO):
 
 
 class SearchTest(unittest.TestCase):
+    @patch("sys.argv", ["search.py", "--account", "--counts-only", "--pages", "11"])
+    @patch("sys.stderr", new_callable=io.StringIO)
+    def test_over_budget_counts_do_not_suggest_an_unavailable_cursor(self, stderr):
+        from skills.thejobsapi.scripts.search import main
+
+        with self.assertRaises(SystemExit) as stopped:
+            main()
+        self.assertEqual(stopped.exception.code, 2)
+        self.client.assert_not_called()
+        self.assertIn("Narrow the query", stderr.getvalue())
+        self.assertNotIn("Resume", stderr.getvalue())
+
     def setUp(self):
         patcher = patch("http.client.HTTPSConnection")
         self.addCleanup(patcher.stop)

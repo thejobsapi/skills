@@ -279,6 +279,11 @@ def main():
     args = parser.parse_args()
     aggregate = args.counts_only
     del args.counts_only
+    if aggregate and args.account and args.pages > MAX_ACCOUNT_PAGES:
+        parser.error(
+            f"Account counts support up to {MAX_ACCOUNT_PAGES} pages per run. "
+            "Narrow the query. Counts omit the continuation cursor."
+        )
     if aggregate and args.text:
         parser.error("Omit --text when requesting counts.")
     if args.pages < 1:

@@ -16,6 +16,8 @@ For an explicitly requested US sample count, use `python3 scripts/search.py --co
 
 Run `scripts/search.py` relative to this skill's directory with Python 3.10 or newer. The command reads one page and returns JSON. Before either mode, show the user the destination https://api.thejobsapi.com, the selected filter names and values, page size and maximum number of calls. Exclude personal details and résumé text. The sample sends any requested title, city, state and remote filters. Account mode can also send country, employer, keywords, work arrangement, employment type, posting window, career level, skill and salary availability. Pagination sends an opaque cursor to the same endpoint. Keep its value private.
 
+In account mode, `--counts-only` accepts up to ten pages and never returns a continuation cursor. If the count is incomplete, report a lower bound for that run. Ask before narrowing the query. Never sum overlapping counts or switch to individual records without permission.
+
 ## Try with free sample jobs
 
 ```sh

@@ -2,7 +2,7 @@
 
 ## 1.1.2
 
-- Search limits responses to 8 MiB per page and projects posting and sample fields. Account searches accept up to ten pages per invocation. Use the returned cursor to continue with approval.
+- Search limits responses to 8 MiB per page and projects posting and sample fields. Account searches accept up to ten pages per invocation. In listing mode, use the returned cursor to continue with approval. Count-only runs omit cursors and cannot resume. Narrow the query if needed.
 
 ## 1.1.1
 
