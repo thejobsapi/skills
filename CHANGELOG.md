@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.2
+
+- Search limits responses to 8 MiB per page and projects posting and sample fields. Account searches accept up to ten pages per invocation. Use the returned cursor to continue with approval.
+
 ## 1.1.1
 
 - Search normalizes Retry-After to seconds and omits invalid hints. The guide covers filter disclosure and shell-free cursor handling.

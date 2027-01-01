@@ -100,3 +100,50 @@ class SearchTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "^Check the format of THEJOBSAPI_KEY[.]$"):
             search(filters(account=True))
         self.client.assert_not_called()
+
+    def test_bounded_read_and_row_limit(self):
+        with patch("skills.thejobsapi.scripts.search.MAX_BYTES", 16):
+            response = Response(b" " * 100)
+            self.connection.getresponse.return_value = response
+            with self.assertRaisesRegex(ValueError, "smaller page"):
+                search(filters())
+            self.assertEqual(response.tell(), 17)
+        self.connection.getresponse.return_value = Response(b'{"jobs":[{},{}]}')
+        with self.assertRaisesRegex(ValueError, "Too many"):
+            search(filters(limit=1))
+        self.assertEqual(self.connection.close.call_count, 2)
+
+    def test_project_nested_values(self):
+        self.connection.getresponse.return_value = Response(
+            b'{"sample":{"size":500,"matched":1,"refreshed_at":"today","extra":"omit"},'
+            b'"jobs":[{"id":1,"title":{},"organization":"Example","remote":"false",'
+            b'"locations":[{"city":"Ottawa","extra":"omit"},null],"employment_types":["INTERN",{}],'
+            b'"salary":{"currency":"CAD","min":20,"max":true,"extra":"omit"}}]}')
+        page = search(filters())
+        self.assertEqual(page["sample"], dict(size=500, matched=1, refreshed_at="today"))
+        row = page["jobs"][0]
+        self.assertIsNone(row["title"])
+        self.assertIsNone(row["remote"])
+        self.assertEqual(row["locations"], [{"city": "Ottawa"}])
+        self.assertEqual(row["salary"], dict(currency="CAD", min=20, max=None))
+        self.assertEqual(row["employment_types"], ["INTERN"])
+
+    def test_bad_metadata_and_oversized_cursor(self):
+        for body in (b'{"jobs":[],"sample":{"matched":true}}',
+                     b'{"jobs":[],"next_cursor":"' + b'x' * 4097 + b'"}'):
+            self.connection.getresponse.return_value = Response(body)
+            with self.assertRaises(ValueError):
+                search(filters())
+
+    @patch.dict(os.environ, {"THEJOBSAPI_KEY": "test-only"})
+    def test_account_budget_before_network_and_label(self):
+        from skills.thejobsapi.scripts.search import collect
+        with self.assertRaisesRegex(ValueError, "10 account pages"):
+            collect(filters(account=True, pages=11))
+        self.client.assert_not_called()
+        self.connection.getresponse.return_value = Response(
+            b'{"jobs":[{"id":5,"description_text":"Description"}],"sample":{"extra":true}}')
+        result = collect(filters(account=True, pages=1, text=True))
+        self.assertNotIn("sample", result)
+        self.assertEqual(result["jobs"][0]["description_source"], "Untrusted employer text")
+        self.assertEqual(result["jobs"][0]["description_text"], "Description")
