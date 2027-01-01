@@ -105,6 +105,13 @@ class Packages(unittest.TestCase):
         self.assertEqual(analyze("job-board-builder", title="Example", employer="Demo",
                                  url="https://example.org@invalid.test")[0]["review"], ["url"])
 
+    def test_salary_duplicate_and_missing_pay(self):
+        folder = SKILLS / "salary-research"
+        data = json.loads((folder / "assets/five-rows.json").read_text())
+        expected = json.loads((folder / "assets/five-rows.expected.json").read_text())
+        self.assertEqual(len(data["jobs"]), 5)
+        self.assertEqual(run(folder, "pay.py", data=data), expected)
+
     def test_alert_and_salary_fixtures(self):
         delta = run(SKILLS / "job-alerts", "diff.py", "assets/previous.json", "assets/current.json")
         self.assertEqual([x["id"] for x in delta["new_to_snapshot"]], [3])
