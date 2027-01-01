@@ -22,6 +22,7 @@ SA SE SG SK TH TR TW UA US VN ZA
 
 MAX_BYTES = 8 * 1024 * 1024
 MAX_ACCOUNT_PAGES = 10
+MAX_COUNT_PAGES = 100
 
 
 def text_field(value, limit=512):
@@ -191,9 +192,11 @@ def search(args):
     return page
 
 
-def collect(args):
+def collect(args, *, aggregate=False):
     """Read a bounded set of pages, preserving the cursor for any remaining work."""
-    if args.account and not 1 <= args.pages <= MAX_ACCOUNT_PAGES:
+    if aggregate and args.account and not 1 <= args.pages <= MAX_COUNT_PAGES:
+        raise ValueError(f"Approve 1 to {MAX_COUNT_PAGES} count pages. Narrow the query for larger runs.")
+    if not aggregate and args.account and not 1 <= args.pages <= MAX_ACCOUNT_PAGES:
         raise ValueError("Approve 1 to 10 account pages per run. Resume with the cursor.")
     seen, cursors = set(), set()
     rows = []
@@ -224,12 +227,13 @@ def collect(args):
                 raise ValueError("Missing posting ID.")
             if job["id"] not in seen:
                 seen.add(job["id"])
-                rows.append(job)
+                if not aggregate:
+                    rows.append(job)
         cursor = page.get("next_cursor")
         if cursor is not None and not isinstance(cursor, str):
             raise ValueError("Invalid pagination cursor.")
         if not cursor:
-            if not args.account and not args.cursor and len(rows) != sample.get("matched"):
+            if not args.account and not args.cursor and len(seen) != sample.get("matched"):
                 raise ValueError("Incomplete sample. Retry from the first page.")
             break
         if cursor in cursors:
@@ -237,11 +241,15 @@ def collect(args):
             page["next_cursor"] = None
             break
         cursors.add(cursor)
+    mode = "account" if args.account else "sample"
+    complete = not warning and not cursor and not args.cursor
+    if aggregate:
+        return counts_only({"mode": mode, "jobs": seen, "pages_read": pages_read,
+                            "complete": complete, "warning": warning})
     return {**page, "jobs": rows, "pages_read": pages_read,
             **({"warning": warning} if warning else {}),
             "filters": {k: v for k, v in vars(args).items() if k not in ("limit", "pages", "cursor", "text")},
-            "mode": "account" if args.account else "sample", "country": args.country,
-            "complete": not warning and not cursor and not args.cursor}
+            "mode": mode, "country": args.country, "complete": complete}
 
 
 def counts_only(page):
@@ -279,11 +287,8 @@ def main():
     args = parser.parse_args()
     aggregate = args.counts_only
     del args.counts_only
-    if aggregate and args.account and args.pages > MAX_ACCOUNT_PAGES:
-        parser.error(
-            f"Account counts support up to {MAX_ACCOUNT_PAGES} pages per run. "
-            "Narrow the query. Counts omit the continuation cursor."
-        )
+    if aggregate and args.account and args.pages > MAX_COUNT_PAGES:
+        parser.error(f"Account counts support up to {MAX_COUNT_PAGES} pages. Narrow the query.")
     if aggregate and args.text:
         parser.error("Omit --text when requesting counts.")
     if args.pages < 1:
@@ -293,8 +298,8 @@ def main():
     if not 1 <= args.limit <= 100:
         parser.error("Choose a page size from 1 to 100.")
     try:
-        page = collect(args)
-        print(json.dumps(counts_only(page) if aggregate else page, ensure_ascii=True))
+        result = collect(args, aggregate=aggregate)
+        print(json.dumps(result, ensure_ascii=True))
     except (OSError, http.client.HTTPException, json.JSONDecodeError):
         sys.exit("Could not read a JSON response from The Jobs API.")
     except (ValueError, RuntimeError) as error:
