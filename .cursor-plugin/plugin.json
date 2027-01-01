@@ -1,7 +1,7 @@
 {
   "name": "thejobsapi",
   "displayName": "The Jobs API",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Search millions of jobs with The Jobs API. Find remote roles, compare salary ranges and get direct links to employer postings.",
   "author": { "name": "The Jobs API" },
   "license": "MIT",

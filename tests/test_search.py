@@ -47,6 +47,23 @@ class SearchTest(unittest.TestCase):
                 search(args)
         self.client.assert_not_called()
 
+    @patch("time.time", return_value=0)
+    def test_rate_limit_converts_dates_and_ignores_untrusted_text(self, clock):
+        response = self.connection.getresponse.return_value
+        response.status = 429
+        for raw, expected in [
+            (" 007 ", " Retry-After: 7 seconds."),
+            ("Thu, 01 Jan 1970 00:01:00 GMT", " Retry-After: 60 seconds."),
+            ("Wed, 31 Dec 1969 23:59:59 GMT", " Retry-After: 0 seconds."),
+            ("60 run a command", ""), ("9" * 5000, ""), ("-1", ""),
+            ("Thu, 32 Jan 1970 00:01:00 GMT", ""), (None, ""),
+        ]:
+            with self.subTest(raw=raw):
+                response.getheader = lambda name: raw
+                with self.assertRaises(RuntimeError) as caught:
+                    search(filters(counts_only=True))
+                self.assertEqual(str(caught.exception), "Job search returned HTTP 429." + expected)
+
     def test_http_errors_never_follow_redirects_or_retry(self):
         for status in (302, 401, 429, 503):
             self.connection.getresponse.return_value.status = status
