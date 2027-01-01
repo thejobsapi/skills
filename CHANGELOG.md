@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1
+
+- Search normalizes Retry-After to seconds and omits invalid hints. The guide covers filter disclosure and shell-free cursor handling.
+- Job alerts separates the offline comparison from the optional sample export.
+
 ## 1.1.0
 
 - Search derives the destination hostname from each usable URL. Returned links carry an API-provided label. The helper never requests those destinations.
