@@ -310,3 +310,60 @@ class SearchTest(unittest.TestCase):
         self.assertEqual(self.connection.request.call_count, 11)
         self.assertIn("cursor=page11", self.connection.request.call_args.args[1])
         self.assertEqual(second["jobs"][0]["id"], 11)
+
+class AccountSessionTest(unittest.TestCase):
+    def setUp(self):
+        from unittest.mock import Mock
+        from skills.thejobsapi.scripts.search import AccountSession
+        self.confirm = Mock(return_value=True)
+        self.key = Mock(return_value="host-only")
+        self.session = AccountSession(2, self.confirm, self.key)
+        patcher = patch("http.client.HTTPSConnection")
+        self.addCleanup(patcher.stop)
+        self.client = patcher.start()
+        self.connection = self.client.return_value
+        self.args = filters(account=True, pages=1, title="analyst")
+
+    def test_decline_never_reads_key_or_connects(self):
+        for decision in (False, None, "yes"):
+            self.confirm.return_value = decision
+            with self.assertRaises(PermissionError):
+                self.session.run(self.args)
+        self.key.assert_not_called()
+        self.client.assert_not_called()
+        self.assertEqual(self.session.remaining, 2)
+
+    def test_no_ambient_key_fallback(self):
+        self.key.return_value = None
+        with patch.dict(os.environ, THEJOBSAPI_KEY="ambient"), self.assertRaises(ValueError):
+            self.session.run(self.args)
+        self.client.assert_not_called()
+
+    def test_timeout_and_continuation_consume_same_budget(self):
+        self.connection.getresponse.side_effect = [TimeoutError(), Response(b'{"jobs":[]}')]
+        with self.assertRaises(TimeoutError):
+            self.session.run(self.args)
+        self.args.cursor = "private-cursor"
+        result = self.session.run(self.args)
+        self.assertEqual(result["requests_attempted"], 1)
+        self.assertNotIn("host-only", json.dumps(result))
+        preview = self.confirm.call_args.args[0]
+        self.assertEqual(preview["remaining"], 1)
+        self.assertTrue(preview["continuation"])
+        self.assertNotIn("private-cursor", json.dumps(preview))
+        self.assertEqual(preview["filters"], {"country":"US", "title":"analyst", "limit":5})
+        with self.assertRaisesRegex(ValueError, "remaining"):
+            self.session.run(self.args)
+        self.assertEqual(self.key.call_count, 2)
+        self.assertEqual(self.connection.request.call_count, 2)
+
+    def test_confirmation_cannot_change_the_approved_query(self):
+        def approve(preview):
+            self.args.title = "changed"
+            self.args.pages = 3
+            return True
+        self.confirm.side_effect = approve
+        self.connection.getresponse.return_value = Response(b'{"jobs":[]}')
+        self.session.run(self.args, aggregate=True)
+        self.assertIn("title=analyst", self.connection.request.call_args.args[1])
+        self.assertEqual(self.session.remaining, 1)

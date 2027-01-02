@@ -8,6 +8,7 @@ import re
 import sys
 import math
 import time
+from threading import Lock
 from dataclasses import dataclass
 from email.utils import format_datetime, parsedate_to_datetime
 from urllib.parse import urlencode, urlsplit
@@ -155,11 +156,11 @@ def request_filters(args):
     return path, query
 
 
-def search(args, *, tally=None):
+def search(args, *, tally=None, account_key=None):
     path, query = request_filters(args)
     headers = {"Accept": "application/json", "User-Agent": "thejobsapi-skill/1"}
     if args.account:
-        key = os.environ.get("THEJOBSAPI_KEY", "").strip()
+        key = (os.environ.get("THEJOBSAPI_KEY", "") if account_key is None else account_key).strip()
         if not key:
             raise ValueError("Account search requires THEJOBSAPI_KEY in the environment.")
         if not key.isascii() or not key.isprintable() or " " in key:
@@ -223,7 +224,50 @@ def check_budget(args, aggregate):
         raise ValueError("Approve 1 to 10 account pages per run. Resume with the cursor.")
 
 
-def collect(args, *, aggregate=False, tally=None):
+class AccountSession:
+    """Host-owned budget for one account across calls, including failures."""
+
+    def __init__(self, total_requests, confirm, get_key):
+        if type(total_requests) is not int or total_requests < 1:
+            raise ValueError("Choose a positive total request budget.")
+        self._remaining = total_requests
+        self._confirm = confirm
+        self._get_key = get_key
+        self._lock = Lock()
+
+    @property
+    def remaining(self):
+        return self._remaining
+
+    def run(self, args, *, aggregate=False):
+        # Snapshot the scalar CLI options before handing control to the host.
+        args = argparse.Namespace(**vars(args))
+        if not args.account or type(args.pages) is not int or (aggregate and args.cursor):
+            raise ValueError("Use account filters and whole pages. Counts cannot resume.")
+        check_budget(args, aggregate)
+        path, filters = request_filters(args)
+        filters.pop("cursor", None)
+        with self._lock:
+            if args.pages > self._remaining:
+                raise ValueError("Search exceeds the remaining request budget.")
+            preview = {"destination": "https://api.thejobsapi.com" + path,
+                       "filters": filters, "max_requests": args.pages,
+                       "remaining": self._remaining, "counts_only": aggregate,
+                       "continuation": bool(args.cursor),
+                       "notice": "The service may log these filters. Remove personal details."}
+            if self._confirm(preview) is not True:
+                raise PermissionError("Account search was not approved.")
+            key = self._get_key()
+            if not isinstance(key, str) or not key.strip():
+                raise ValueError("The host did not supply an account key.")
+            tally = RequestTally()
+            try:
+                return collect(args, aggregate=aggregate, tally=tally, account_key=key)
+            finally:
+                self._remaining -= tally.attempts
+
+
+def collect(args, *, aggregate=False, tally=None, account_key=None):
     """Read a bounded set of pages, preserving the cursor for any remaining work."""
     check_budget(args, aggregate)
     if tally is None:
@@ -235,9 +279,11 @@ def collect(args, *, aggregate=False, tally=None):
         cursors.add(cursor)
     warning = None
     pages_read = 0
+    credentials = {} if account_key is None else {"account_key": account_key}
     for index in range(args.pages):
         try:
-            page = search(argparse.Namespace(**{**vars(args), "cursor": cursor}), tally=tally)
+            page = search(argparse.Namespace(**{**vars(args), "cursor": cursor}),
+                          tally=tally, **credentials)
         except RateLimit as error:
             if not pages_read:
                 raise

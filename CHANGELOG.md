@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.7
+
+- Added an optional Python host session for account approval and request tracking across retries and continuations. Existing CLI commands still work.
+- Show unverified application destinations as hostnames only.
+
 ## 1.1.6
 
 - Preview filters and page budgets offline. Reject email-like values and line breaks before sending a search.
