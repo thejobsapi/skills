@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.10
+
+- Bind host pagination to the issuing session, filters, page size and account key. Reject unknown or consumed cursors before sending a request. Label external CLI cursors as unverified at confirmation.
+
 ## 1.1.9
 
 - Require fresh terminal confirmation before each CLI account search. Unattended integrations use AccountSession. Free sample searches and offline previews stay noninteractive.

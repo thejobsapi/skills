@@ -1,6 +1,7 @@
 """Read bounded pages from The Jobs API without following redirects."""
 
 import argparse
+import hashlib
 import http.client
 import json
 import os
@@ -259,10 +260,14 @@ class AccountSession:
         self._confirm = confirm
         self._get_key = get_key
         self._lock = Lock()
+        self._continuations = {}
 
     @property
     def remaining(self):
         return self._remaining
+
+    def _external_cursor(self, preview):
+        raise ValueError("Resume with a cursor from this session and the same filters.")
 
     def run(self, args, *, aggregate=False):
         # Snapshot the scalar CLI options before handing control to the host.
@@ -272,6 +277,8 @@ class AccountSession:
         check_budget(args, aggregate)
         path, filters = request_filters(args)
         filters.pop("cursor", None)
+        # Capture the effective wire parameters before a host callback can edit its preview.
+        scope = tuple(sorted(filters.items()))
         with self._lock:
             if args.pages > self._remaining:
                 raise ValueError("Search exceeds the remaining request budget.")
@@ -280,6 +287,9 @@ class AccountSession:
                        "remaining": self._remaining, "counts_only": aggregate,
                        "continuation": bool(args.cursor),
                        "notice": FILTER_NOTICE}
+            owner = self._continuations.get((args.cursor, scope)) if args.cursor else None
+            if args.cursor and owner is None:
+                self._external_cursor(preview)
             if self._confirm(preview) is not True:
                 raise ApprovalRequired("Account search was not approved.")
             key = self._get_key()
@@ -287,7 +297,15 @@ class AccountSession:
                 raise ValueError("The host did not supply an account key.")
             tally = RequestTally()
             try:
-                return collect(args, aggregate=aggregate, tally=tally, account_key=key)
+                account = hashlib.sha256(key.strip().encode()).digest()
+                if owner is not None and owner != account:
+                    raise ValueError("Resume with the same account.")
+                result = collect(args, aggregate=aggregate, tally=tally, account_key=key)
+                if args.cursor:
+                    self._continuations.pop((args.cursor, scope), None)
+                if result.get("next_cursor"):
+                    self._continuations[(result["next_cursor"], scope)] = account
+                return result
             finally:
                 self._remaining -= tally.attempts
 
@@ -382,6 +400,16 @@ def confirm_terminal(preview):
         return False
 
 
+class _TerminalSession(AccountSession):
+    """A standalone invocation cannot verify an earlier process's cursor."""
+
+    def __init__(self, pages):
+        super().__init__(pages, confirm_terminal, lambda: os.environ.get("THEJOBSAPI_KEY"))
+
+    def _external_cursor(self, preview):
+        preview["cursor_origin"] = "Unverified external cursor. Only proceed if you trust its source."
+
+
 class SearchParser(argparse.ArgumentParser):
     def error(self, message):
         # argparse can include the supplied value in type and choice errors.
@@ -450,7 +478,7 @@ def main():
                               "notice": FILTER_NOTICE}))
             return
         if args.account:
-            session = AccountSession(args.pages, confirm_terminal, lambda: os.environ.get("THEJOBSAPI_KEY"))
+            session = _TerminalSession(args.pages)
             try:
                 result = session.run(args, aggregate=aggregate)
             except ApprovalRequired:
