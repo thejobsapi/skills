@@ -67,6 +67,27 @@ class Packages(unittest.TestCase):
                         self.assertTrue(local.is_relative_to(entry.parent))
                         self.assertTrue(local.is_file(), local)
 
+    def test_workflow_edge_cases(self):
+        for entry in SKILLS.glob("*/SKILL.md"):
+            folder = entry.parent
+            case = folder / "references/cases"
+            with self.subTest(skill=folder.name):
+                expected = json.loads((case / "expected.json").read_text())
+                if folder.name == "thejobsapi":
+                    preview = subprocess.check_output([
+                        sys.executable, "scripts/agent_search.py", "--preview",
+                        "--account", "--country", "CA", "--region", "ON",
+                        "--city", "Ottawa", "--pages", "2",
+                    ], cwd=folder, timeout=10)
+                    actual = json.loads(preview)
+                elif folder.name == "job-alerts":
+                    actual = run(folder, "diff.py", "assets/previous.json",
+                                 "references/cases/input.json")
+                else:
+                    script = "pay.py" if folder.name == "salary-research" else "analyze.py"
+                    actual = run(folder, script, data=json.loads((case / "input.json").read_text()))
+                self.assertEqual(actual, expected)
+
     def test_worked_examples(self):
         self.assertEqual(len(LOCAL), 13)
         for script in LOCAL:

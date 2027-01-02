@@ -4,7 +4,7 @@ description: Use when comparing two saved searches for newly seen job postings. 
 license: MIT
 compatibility: Python 3.10+ for scripts. Local analysis accepts supplied data. API requests need HTTPS access.
 metadata:
-  version: "1.1.4"
+  version: "1.1.5"
   author: The Jobs API
   tags: "job-search, jobs-api, job-alerts"
 ---

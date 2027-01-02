@@ -17,3 +17,13 @@ python3 scripts/analyze.py < assets/example.json
 ```
 
 Compare with [the expected output](../assets/expected.json). A starts in June and requires enrollment. B starts in July. Ask C for the intake dates.
+
+## What if enrollment is optional but the start date is missing?
+
+Review the [fictional input](cases/input.json). Run this offline from the skill folder.
+
+```sh
+python3 scripts/analyze.py < references/cases/input.json
+```
+
+Compare with the [expected result](cases/expected.json). A needs a start date before a June match can be confirmed. For B, check whether enrollment must continue throughout the placement.

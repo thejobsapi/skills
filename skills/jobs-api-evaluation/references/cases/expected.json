@@ -1,0 +1,14 @@
+{
+  "link_check": {
+    "passed": 2,
+    "failed": 0,
+    "unknown": 0,
+    "tested": 2
+  },
+  "posted_date": {
+    "passed": 0,
+    "failed": 1,
+    "unknown": 1,
+    "tested": 2
+  }
+}

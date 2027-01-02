@@ -1,0 +1,21 @@
+{
+  "mode": "fixture",
+  "complete": true,
+  "jobs": [
+    {
+      "id": 3,
+      "locations": [
+        {
+          "country": "US"
+        }
+      ],
+      "salary": {
+        "currency": "USD",
+        "period": "HOUR",
+        "min": 19,
+        "max": null,
+        "source": "employer"
+      }
+    }
+  ]
+}

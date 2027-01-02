@@ -1,0 +1,12 @@
+[
+  {
+    "id": "A",
+    "start_match": "confirm",
+    "enrollment": "optional"
+  },
+  {
+    "id": "B",
+    "start_match": "matches",
+    "enrollment": "required"
+  }
+]

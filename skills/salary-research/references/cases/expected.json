@@ -1,0 +1,19 @@
+{
+  "mode": "fixture",
+  "complete": true,
+  "distinct": 1,
+  "excluded": 0,
+  "groups": [
+    {
+      "country": "US",
+      "currency": "USD",
+      "period": "HOUR",
+      "both_bounds": 0,
+      "fixed": 0,
+      "floors_only": 1,
+      "ceilings_only": 0,
+      "lower_median": null,
+      "upper_median": null
+    }
+  ]
+}

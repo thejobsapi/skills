@@ -1,0 +1,12 @@
+[
+  {
+    "id": "A",
+    "minimum_years": "?",
+    "preferred_years": "2"
+  },
+  {
+    "id": "B",
+    "minimum_years": "0",
+    "preferred_years": "2"
+  }
+]

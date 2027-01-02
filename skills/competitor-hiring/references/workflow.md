@@ -15,3 +15,13 @@ python3 scripts/analyze.py < assets/example.json
 ```
 
 Compare with [the expected output](../assets/expected.json). North has one engineering ad out of two. South has one out of one. The smaller sample cannot establish a strategy.
+
+## What if one team has no department label?
+
+Review the [fictional input](cases/input.json). Run this offline from the skill folder.
+
+```sh
+python3 scripts/analyze.py < references/cases/input.json
+```
+
+Compare with the [expected result](cases/expected.json). Bay and Hill each have one confirmed sales ad. The unlabeled Bay posting affects the denominator. Comparing percentage shares alone would hide the tie in counts.

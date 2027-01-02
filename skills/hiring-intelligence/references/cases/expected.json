@@ -1,0 +1,11 @@
+[
+  {
+    "employer": "Bay",
+    "ads": 1,
+    "cities": [
+      "Ottawa",
+      "Toronto"
+    ],
+    "missing_city": 0
+  }
+]

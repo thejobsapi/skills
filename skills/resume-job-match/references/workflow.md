@@ -15,3 +15,13 @@ python3 scripts/analyze.py < assets/example.json
 ```
 
 Compare with [the expected output](../assets/expected.json). A has direct support. Ask for a concrete example for B before drafting. C is optional and unknown.
+
+## What if the evidence is related but indirect?
+
+Review the [fictional input](cases/input.json). Run this offline from the skill folder.
+
+```sh
+python3 scripts/analyze.py < references/cases/input.json
+```
+
+Compare with the [expected result](cases/expected.json). A still needs a concrete example. Ask what the candidate personally delivered. Direct experience on B cannot establish A.

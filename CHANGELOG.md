@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.14
+
+- Add a second offline exercise to each workflow. Each skill keeps its practice data and expected results in `references/cases/`. Examples cover ambiguous eligibility, shared worksites, missing pay and search budgets.
+
 ## 1.1.13
 
 - Clarify when each of the 16 skills applies, with example requests, limits and runtime requirements. Link to the individual Suede reports.

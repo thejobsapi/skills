@@ -17,3 +17,13 @@ python3 scripts/analyze.py < assets/example.json
 ```
 
 Compare with [the expected output](../assets/expected.json). The count rose from one to two, an increase of one. A percentage on this small base is unstable.
+
+## How do we report growth from zero?
+
+Review the [fictional input](cases/input.json). Run this offline from the skill folder.
+
+```sh
+python3 scripts/analyze.py < references/cases/input.json
+```
+
+Compare with the [expected result](cases/expected.json). Report two more postings. Percentage growth is undefined because the baseline is zero. Both weeks must be complete before making even the absolute comparison.

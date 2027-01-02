@@ -4,7 +4,7 @@ description: Use when measuring changes in posting volume or skill share across 
 license: MIT
 compatibility: Python 3.10+ for scripts. Local analysis accepts supplied data. API requests need HTTPS access.
 metadata:
-  version: "1.1.2"
+  version: "1.1.3"
   author: The Jobs API
   tags: "job-search, jobs-api, job-market-trends"
 ---

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "A",
+    "visits": "monthly",
+    "residence_allowed": "yes"
+  },
+  {
+    "id": "B",
+    "visits": "none",
+    "residence_allowed": "?"
+  }
+]

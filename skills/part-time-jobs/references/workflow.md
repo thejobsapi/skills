@@ -17,3 +17,13 @@ python3 scripts/analyze.py < assets/example.json
 ```
 
 Compare with [the expected output](../assets/expected.json). A finishes in time. B runs late. C needs a confirmed finish. Ask whether closing duties extend beyond the published shift.
+
+## Does a 2 am finish fit an evening cutoff?
+
+Review the [fictional input](cases/input.json). Run this offline from the skill folder.
+
+```sh
+python3 scripts/analyze.py < references/cases/input.json
+```
+
+Compare with the [expected result](cases/expected.json). Check the following day and transport home. Comparing clock times alone would incorrectly put the finish before an evening cutoff.

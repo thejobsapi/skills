@@ -15,3 +15,13 @@ python3 scripts/analyze.py < assets/example.json
 ```
 
 Compare with [the expected output](../assets/expected.json). A accepts beginners despite its preference. B is unclear. C has a one-year minimum.
+
+## Does a preference set a minimum?
+
+Review the [fictional input](cases/input.json). Run this offline from the skill folder.
+
+```sh
+python3 scripts/analyze.py < references/cases/input.json
+```
+
+Compare with the [expected result](cases/expected.json). Only B explicitly accepts zero years. For A, quote the preference and ask whether coursework qualifies.

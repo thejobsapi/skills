@@ -15,3 +15,13 @@ python3 scripts/analyze.py < assets/example.json
 ```
 
 Compare with [the expected output](../assets/expected.json). Two links passed. Of three dates, one was confirmed, one contradicted and one unknown. Do not report unknown as a failed date.
+
+## Can two providers tie on link checks but differ in date coverage?
+
+Review the [fictional input](cases/input.json). Run this offline from the skill folder.
+
+```sh
+python3 scripts/analyze.py < references/cases/input.json
+```
+
+Compare with the [expected result](cases/expected.json). Both links pass. One date is missing and the other fails validation. Report these separately before comparing providers on the same sample.
