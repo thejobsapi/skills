@@ -1,0 +1,12 @@
+[
+  {
+    "id": "A",
+    "required": "NoSQL",
+    "preferred": "SQL"
+  },
+  {
+    "id": "B",
+    "required": "SQL",
+    "preferred": "SQL"
+  }
+]

@@ -1,0 +1,10 @@
+[
+  {
+    "id": "A",
+    "decision": "confirm"
+  },
+  {
+    "id": "B",
+    "decision": "below minimum"
+  }
+]

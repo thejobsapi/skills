@@ -15,3 +15,13 @@ python3 scripts/analyze.py < assets/example.json
 ```
 
 Compare with [the expected output](../assets/expected.json). A passes the basic checks. B needs an employer. C has an unsafe URL scheme. Neither B nor C should render as a live card.
+
+## Can a familiar name in a link be misleading?
+
+Review the [fictional input](cases/input.json). Run this offline from the skill folder.
+
+```sh
+python3 scripts/analyze.py < references/cases/input.json
+```
+
+Compare with the [expected result](cases/expected.json). The host is invalid.test. The text before the at sign is user information. Hold this row for review without opening the link.

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "A",
+    "term_months": "6",
+    "guaranteed_hours": "?"
+  },
+  {
+    "id": "B",
+    "term_months": "6",
+    "guaranteed_hours": "12"
+  }
+]

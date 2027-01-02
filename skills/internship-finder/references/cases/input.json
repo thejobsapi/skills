@@ -1,0 +1,12 @@
+[
+  {
+    "id": "A",
+    "start_month": "?",
+    "enrollment": "optional"
+  },
+  {
+    "id": "B",
+    "start_month": "6",
+    "enrollment": "required"
+  }
+]

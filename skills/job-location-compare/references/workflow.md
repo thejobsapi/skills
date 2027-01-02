@@ -15,3 +15,13 @@ python3 scripts/analyze.py < assets/example.json
 ```
 
 Compare with [the expected output](../assets/expected.json). Two distinct ads have a confirmed target city. Adding two Toronto and one Ottawa counts A twice. C remains unlocated.
+
+## How should repeated worksite names count?
+
+Review the [fictional input](cases/input.json). Run this offline from the skill folder.
+
+```sh
+python3 scripts/analyze.py < references/cases/input.json
+```
+
+Compare with the [expected result](cases/expected.json). Lima appears three times in the raw strings but has two distinct ads. Cusco shares B with Lima. Summing city totals would overcount by one.

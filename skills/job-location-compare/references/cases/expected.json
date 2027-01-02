@@ -1,0 +1,11 @@
+{
+  "by_city": {
+    "Lima": 2,
+    "Cusco": 1
+  },
+  "multi_city": [
+    "B"
+  ],
+  "located": 2,
+  "total": 2
+}

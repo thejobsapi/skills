@@ -17,3 +17,13 @@ python3 scripts/analyze.py < assets/example.json
 ```
 
 Compare with [the expected output](../assets/expected.json). One ad requires SQL and another prefers it. C lacks preference evidence. A useful exercise is a grouped query that preserves categories with zero matches.
+
+## Does NoSQL count toward SQL demand?
+
+Review the [fictional input](cases/input.json). Run this offline from the skill folder.
+
+```sh
+python3 scripts/analyze.py < references/cases/input.json
+```
+
+Compare with the [expected result](cases/expected.json). A mentions SQL only as a preference. B requires it and contributes once. A substring match would overstate required demand.

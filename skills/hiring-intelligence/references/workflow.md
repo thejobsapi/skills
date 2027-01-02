@@ -15,3 +15,13 @@ python3 scripts/analyze.py < assets/example.json
 ```
 
 Compare with [the expected output](../assets/expected.json). North has two ads across two cities. South has one ad with no confirmed city. A city count cannot establish headcount.
+
+## Are two sites two openings?
+
+Review the [fictional input](cases/input.json). Run this offline from the skill folder.
+
+```sh
+python3 scripts/analyze.py < references/cases/input.json
+```
+
+Compare with the [expected result](cases/expected.json). One employer posted one ad in two distinct cities. Keep one posting ID when calculating total demand.

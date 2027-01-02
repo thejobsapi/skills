@@ -15,3 +15,13 @@ python3 scripts/analyze.py < assets/example.json
 ```
 
 Compare with [the expected output](../assets/expected.json). A meets the stated constraints. B requires visits. Ask C whether UK residents can join payroll.
+
+## Are office visits negotiable?
+
+Review the [fictional input](cases/input.json). Run this offline from the skill folder.
+
+```sh
+python3 scripts/analyze.py < references/cases/input.json
+```
+
+Compare with the [expected result](cases/expected.json). A conflicts with a no-travel requirement even though residence is allowed. B needs payroll location confirmation before being shortlisted.

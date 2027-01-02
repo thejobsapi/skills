@@ -1,0 +1,12 @@
+[
+  {
+    "id": "A",
+    "priority": "required",
+    "evidence": "adjacent"
+  },
+  {
+    "id": "B",
+    "priority": "preferred",
+    "evidence": "direct"
+  }
+]

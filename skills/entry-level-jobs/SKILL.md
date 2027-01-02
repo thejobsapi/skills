@@ -4,7 +4,7 @@ description: Use when checking experience requirements for junior roles, graduat
 license: MIT
 compatibility: Python 3.10+ for scripts. Local analysis accepts supplied data. API requests need HTTPS access.
 metadata:
-  version: "1.1.2"
+  version: "1.1.3"
   author: The Jobs API
   tags: "job-search, jobs-api, entry-level-jobs"
 ---

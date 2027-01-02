@@ -1,0 +1,23 @@
+[
+  {
+    "employer": "Bay",
+    "family": "?",
+    "ads": 1,
+    "total": 2,
+    "percent": 50.0
+  },
+  {
+    "employer": "Bay",
+    "family": "Sales",
+    "ads": 1,
+    "total": 2,
+    "percent": 50.0
+  },
+  {
+    "employer": "Hill",
+    "family": "Sales",
+    "ads": 1,
+    "total": 1,
+    "percent": 100.0
+  }
+]

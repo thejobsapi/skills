@@ -17,3 +17,13 @@ python3 scripts/analyze.py < assets/example.json
 ```
 
 Compare with [the expected output](../assets/expected.json). A meets both conditions. Ask B for the minimum written into the contract. C ends too soon.
+
+## Is a six-month contract enough?
+
+Review the [fictional input](cases/input.json). Run this offline from the skill folder.
+
+```sh
+python3 scripts/analyze.py < references/cases/input.json
+```
+
+Compare with the [expected result](cases/expected.json). Both ads meet the term. The first still needs a guaranteed weekly minimum. The second guarantees only 12 hours. Do not substitute hours described as available.

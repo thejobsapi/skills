@@ -4,7 +4,7 @@ description: Use when comparing named employers over the same period by departme
 license: MIT
 compatibility: Python 3.10+ for scripts. Local analysis accepts supplied data. API requests need HTTPS access.
 metadata:
-  version: "1.1.3"
+  version: "1.1.4"
   author: The Jobs API
   tags: "job-search, jobs-api, competitor-hiring"
 ---

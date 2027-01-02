@@ -1,0 +1,12 @@
+[
+  {
+    "id": "A",
+    "link_check": "pass",
+    "posted_date": "?"
+  },
+  {
+    "id": "B",
+    "link_check": "pass",
+    "posted_date": "fail"
+  }
+]
