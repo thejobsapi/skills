@@ -3,7 +3,7 @@ name: thejobsapi
 description: Search or count job openings by title, city or remote status. Use when the user explicitly asks to query The Jobs API with a connected account or explore its free US sample.
 license: MIT
 metadata:
-  version: "1.1.7"
+  version: "1.1.8"
   author: The Jobs API
   tags: "job-search, jobs-api, thejobsapi"
 ---
@@ -12,7 +12,7 @@ metadata:
 
 ## Preview the search locally
 
-Extract only job criteria. Never paste a résumé, contact details or identifiers into the command. Filters go into a request URL that the service may log. The helper rejects email-like values and line breaks, but cannot recognize every personal detail.
+Extract only job criteria. Never paste a résumé, contact details or identifiers into the command. Filters go into a request URL that the service may log. Use short, separate filters (up to 256 characters each). The helper rejects common phone, email, street address, link and résumé patterns before preview or search. It cannot identify every name or personal detail. If a filter is rejected, ask for the job criterion alone. Do not echo the original text.
 
 Run the intended search with `--preview` first, without a cursor. Show the destination, filters and maximum requests. For example, turn “I’m Sam, find remote analyst roles in the US sample” into:
 

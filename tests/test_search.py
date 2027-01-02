@@ -29,13 +29,14 @@ class SearchTest(unittest.TestCase):
             main()
         self.client.assert_not_called()
         self.assertEqual(json.loads(stdout.getvalue()), {
+            "notice": "The service may log these filters. Remove personal details.",
             "destination": "https://api.thejobsapi.com/v1/jobs",
             "filters": {"country": "CA", "province": "Ontario", "q": "data", "limit": 20},
             "max_requests": 3, "counts_only": False})
 
     def test_private_filters_never_reach_network_or_error(self):
         for args in [filters(title="analyst\nprivate"), filters(account=True, q="private@example.org")]:
-            with self.assertRaisesRegex(ValueError, "Remove email") as exc:
+            with self.assertRaisesRegex(ValueError, "Remove contact") as exc:
                 search(args)
             self.assertNotIn("private", str(exc.exception))
         self.client.assert_not_called()
@@ -323,6 +324,41 @@ class AccountSessionTest(unittest.TestCase):
         self.client = patcher.start()
         self.connection = self.client.return_value
         self.args = filters(account=True, pages=1, title="analyst")
+
+    def test_private_text_rejected_before_confirmation_or_key_access(self):
+        for field, value in [
+            ("q", "analyst +1 (202) 555-0142"), ("city", "123 Example Street"),
+            ("region", "https://example.org/candidate"), ("employer", "user%40example.org"),
+            ("skill", "CV: analyst"), ("title", "My name is Sam"),
+            ("q", "２０２５５５０１４２"), ("q", "tja_live_example"), ("q", "a" * 257),
+            ("q", ["private@example.org"]),
+        ]:
+            with self.subTest(field=field), self.assertRaises(ValueError) as exc:
+                self.session.run(Namespace(**(vars(self.args) | {field: value})))
+            self.assertNotIn(str(value), str(exc.exception))
+        self.confirm.assert_not_called()
+        self.key.assert_not_called()
+        self.client.assert_not_called()
+        self.assertEqual(self.session.remaining, 2)
+
+    def test_cli_rejections_never_echo_input(self):
+        from skills.thejobsapi.scripts.search import main
+
+        for flag in ["--title", "--limit", "--country", "--employment-type"]:
+            value = "202-555-0142"
+            with patch("sys.argv", ["search.py", "--preview", flag, value]), \
+                    patch("sys.stderr", new_callable=io.StringIO) as err, \
+                    patch("sys.stdout", new_callable=io.StringIO) as out, self.assertRaises(SystemExit) as exc:
+                main()
+            self.assertNotIn(value, err.getvalue() + out.getvalue() + str(exc.exception))
+        self.client.assert_not_called()
+
+    def test_valid_criteria_are_preserved(self):
+        from skills.thejobsapi.scripts.search import request_filters
+
+        for term in ["C++", "ISO 27001", "3D Artist", "Montréal", "مطور", "R&D", "Node.js"]:
+            _, query = request_filters(filters(title=term))
+            self.assertEqual(query["title"], term)
 
     def test_decline_never_reads_key_or_connects(self):
         for decision in (False, None, "yes"):

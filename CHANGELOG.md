@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.8
+
+- Screen job filters locally before preview, confirmation or search. Warn about URL logging in the CLI preview and keep rejected values out of argument errors.
+
 ## 1.1.7
 
 - Added an optional Python host session for account approval and request tracking across retries and continuations. Existing CLI commands still work.
