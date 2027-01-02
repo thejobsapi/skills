@@ -382,6 +382,7 @@ class AccountSessionTest(unittest.TestCase):
                 self.assertRaisesRegex(SystemExit, "requests_attempted=0"):
             main()
         preview = ask.call_args.args[0]
+        self.assertIn("Unverified", preview["cursor_origin"])
         self.assertEqual(preview["max_requests"], 2)
         self.assertTrue(preview["continuation"])
         self.assertEqual(preview["filters"]["title"], "engineer")
@@ -403,17 +404,16 @@ class AccountSessionTest(unittest.TestCase):
             self.session.run(self.args)
         self.client.assert_not_called()
 
-    def test_timeout_and_continuation_consume_same_budget(self):
+    def test_timeout_and_retry_consume_same_budget(self):
         self.connection.getresponse.side_effect = [TimeoutError(), Response(b'{"jobs":[]}')]
         with self.assertRaises(TimeoutError):
             self.session.run(self.args)
-        self.args.cursor = "private-cursor"
         result = self.session.run(self.args)
         self.assertEqual(result["requests_attempted"], 1)
         self.assertNotIn("host-only", json.dumps(result))
         preview = self.confirm.call_args.args[0]
         self.assertEqual(preview["remaining"], 1)
-        self.assertTrue(preview["continuation"])
+        self.assertFalse(preview["continuation"])
         self.assertNotIn("private-cursor", json.dumps(preview))
         self.assertEqual(preview["filters"], {"country":"US", "title":"analyst", "limit":5})
         with self.assertRaisesRegex(ValueError, "remaining"):
@@ -431,3 +431,39 @@ class AccountSessionTest(unittest.TestCase):
         self.session.run(self.args, aggregate=True)
         self.assertIn("title=analyst", self.connection.request.call_args.args[1])
         self.assertEqual(self.session.remaining, 1)
+
+    def test_resume_is_bound_to_account_session_and_query(self):
+        from skills.thejobsapi.scripts.search import AccountSession
+        self.connection.getresponse.side_effect = [
+            Response(b'{"jobs":[],"next_cursor":"private"}'), Response(b'{"jobs":[]}')]
+        self.args.cursor = self.session.run(self.args)["next_cursor"]
+        other = AccountSession(2, self.confirm, self.key)
+        for session, change in [(other, {}), (self.session, {"title": "other"}),
+                                (self.session, {"limit": 10}), (self.session, {"cursor": "unknown"})]:
+            with self.assertRaisesRegex(ValueError, "same filters"):
+                session.run(Namespace(**(vars(self.args) | change)))
+        self.confirm.assert_called_once()
+        self.key.assert_called_once()
+        self.key.return_value = "changed"
+        with self.assertRaisesRegex(ValueError, "same account"):
+            self.session.run(self.args)
+        self.assertEqual(self.session.remaining, 1)
+        self.connection.request.assert_called_once()
+        self.key.return_value = "host-only"
+        self.session.run(self.args)
+        self.assertTrue(self.confirm.call_args.args[0]["continuation"])
+        self.assertNotIn("private", json.dumps(self.confirm.call_args.args[0]))
+        self.assertEqual(self.session.remaining, 0)
+
+    def test_timeout_keeps_cursor_until_success_and_charges_attempt(self):
+        from skills.thejobsapi.scripts.search import AccountSession
+        session = AccountSession(4, self.confirm, self.key)
+        self.connection.getresponse.side_effect = [
+            Response(b'{"jobs":[],"next_cursor":"resume"}'), TimeoutError(), Response(b'{"jobs":[]}')]
+        self.args.cursor = session.run(self.args)["next_cursor"]
+        with self.assertRaises(TimeoutError):
+            session.run(self.args)
+        session.run(self.args)
+        with self.assertRaisesRegex(ValueError, "same filters"):
+            session.run(self.args)
+        self.assertEqual(session.remaining, 1)
