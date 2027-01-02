@@ -6,7 +6,7 @@ from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
 
 from skills.thejobsapi.scripts.search import collect
-from test_search import filters, Response
+from test_search import filters, Response, approved_session
 
 
 def script(name, file):
@@ -34,7 +34,7 @@ class Workflows(unittest.TestCase):
         conn = client.return_value
         for country, key in zip("US CA GB AU DE".split(), "state province region region region".split()):
             conn.getresponse.return_value = Response(b'{"jobs":[]}')
-            collect(filters(account=True, country=country, region="xx", pages=1, text=True,
+            approved_session().run(filters(account=True, country=country, region="xx", pages=1, text=True,
                             employment_type="PART_TIME", employer="A+B", has_salary=True))
             params = parse_qs(urlsplit(conn.request.call_args.args[1]).query)
             self.assertEqual(params, {"limit": ["5"], key: ["xx"], "employer": ["A+B"],
@@ -109,7 +109,7 @@ class Workflows(unittest.TestCase):
         conn = client.return_value
         for code, _, title in examples:
             conn.getresponse.return_value = Response(b'{"jobs":[]}')
-            collect(filters(account=True, pages=1, country=code.strip(), title=title.strip()))
+            approved_session().run(filters(account=True, pages=1, country=code.strip(), title=title.strip()))
             params = parse_qs(urlsplit(conn.request.call_args.args[1]).query)
             self.assertEqual(params["country"], [code.strip()])
             self.assertEqual(params["title"], [title.strip()])

@@ -14,6 +14,11 @@ def filters(**changes):
     return Namespace(**(defaults | changes))
 
 
+def approved_session():
+    from skills.thejobsapi.scripts.search import AccountSession
+    return AccountSession(100, lambda preview: True, lambda: os.environ.get("THEJOBSAPI_KEY", "test-only"))
+
+
 class Response(io.BytesIO):
     status = 200
 
@@ -37,7 +42,10 @@ class SearchTest(unittest.TestCase):
     def test_private_filters_never_reach_network_or_error(self):
         for args in [filters(title="analyst\nprivate"), filters(account=True, q="private@example.org")]:
             with self.assertRaisesRegex(ValueError, "Remove contact") as exc:
-                search(args)
+                if args.account:
+                    approved_session().run(Namespace(**vars(args), pages=1))
+                else:
+                    search(args)
             self.assertNotIn("private", str(exc.exception))
         self.client.assert_not_called()
 
@@ -118,9 +126,9 @@ class SearchTest(unittest.TestCase):
 
     @patch.dict(os.environ, {"THEJOBSAPI_KEY": "test-only"})
     def test_account(self):
-        search(filters(account=True, country="CA", cursor="next"))
+        approved_session().run(filters(account=True, country="CA", pages=1))
         call = self.connection.request.call_args
-        self.assertEqual(call.args[1], "/v1/jobs?limit=5&cursor=next&country=CA")
+        self.assertEqual(call.args[1], "/v1/jobs?limit=5&country=CA")
         self.assertEqual(call.kwargs["headers"]["Authorization"], "Bearer test-only")
 
     @patch.dict(os.environ, {}, clear=True)
@@ -181,7 +189,7 @@ class SearchTest(unittest.TestCase):
     @patch.dict(os.environ, {"THEJOBSAPI_KEY": "invalid\nsecret"})
     def test_bad_key_is_not_echoed(self):
         with self.assertRaisesRegex(ValueError, "^Check the format of THEJOBSAPI_KEY[.]$"):
-            search(filters(account=True))
+            approved_session().run(filters(account=True, pages=1))
         self.client.assert_not_called()
 
     def test_bounded_read_and_row_limit(self):
@@ -220,13 +228,12 @@ class SearchTest(unittest.TestCase):
 
     @patch.dict(os.environ, {"THEJOBSAPI_KEY": "test-only"})
     def test_account_budget_before_network_and_label(self):
-        from skills.thejobsapi.scripts.search import collect
         with self.assertRaisesRegex(ValueError, "10 account pages"):
-            collect(filters(account=True, pages=11))
+            approved_session().run(filters(account=True, pages=11))
         self.client.assert_not_called()
         self.connection.getresponse.return_value = Response(
             b'{"jobs":[{"id":5,"description_text":"Description"}],"sample":{"extra":true}}')
-        result = collect(filters(account=True, pages=1, text=True))
+        result = approved_session().run(filters(account=True, pages=1, text=True))
         self.assertNotIn("sample", result)
         self.assertEqual(result["jobs"][0]["description_source"], "Untrusted employer text")
         self.assertEqual(result["jobs"][0]["description_text"], "Description")
@@ -271,46 +278,43 @@ class SearchTest(unittest.TestCase):
 
     @patch.dict(os.environ, {"THEJOBSAPI_KEY": "test-only"})
     def test_partial_account_count_includes_rate_limit(self):
-        from skills.thejobsapi.scripts.search import collect
         limited = Response(b"")
         limited.status = 429
         first = Response(b'{"jobs":[{"id":1}],"next_cursor":"private"}')
         self.connection.getresponse.side_effect = [first, limited]
-        result = collect(filters(account=True, pages=3), aggregate=True)
+        result = approved_session().run(filters(account=True, pages=3), aggregate=True)
         self.assertEqual(result, dict(mode="account", distinct=1, pages_read=1,
                                       requests_attempted=2, interrupted=True, complete=False))
 
     def test_count_budget_before_network(self):
-        from skills.thejobsapi.scripts.search import collect
         with self.assertRaisesRegex(ValueError, "100 count pages"):
-            collect(filters(account=True, pages=101), aggregate=True)
+            approved_session().run(filters(account=True, pages=101), aggregate=True)
         self.client.assert_not_called()
 
-    @patch("skills.thejobsapi.scripts.search.search")
+    @patch("skills.thejobsapi.scripts.search._page")
     def test_partial_counts_keep_cursors_private(self, fetch):
-        from skills.thejobsapi.scripts.search import collect
-        def repeat(args, *, tally):
+        def repeat(args, *, tally, authorize):
             tally.attempts += 1
             return {"jobs": [{"id": 1}], "next_cursor": "private"}
         fetch.side_effect = repeat
         for budget, interrupted in [(1, False), (11, True)]:
-            result = collect(filters(account=True, pages=budget), aggregate=True)
+            result = approved_session().run(filters(account=True, pages=budget), aggregate=True)
             self.assertEqual(result, dict(mode="account", distinct=1, complete=False,
                                          interrupted=interrupted, pages_read=2 if interrupted else 1,
                                          requests_attempted=2 if interrupted else 1))
 
     @patch.dict(os.environ, {"THEJOBSAPI_KEY": "test-only"})
     def test_account_cursor_at_budget_boundary(self):
-        from skills.thejobsapi.scripts.search import collect
         self.connection.getresponse.side_effect = [
             Response(('{"jobs":[{"id":%d}],"next_cursor":"page%d"}' % (i, i + 1)).encode())
             for i in range(1, 12)
         ]
-        first = collect(filters(account=True, pages=10))
+        session = approved_session()
+        first = session.run(filters(account=True, pages=10))
         self.assertEqual(self.connection.request.call_count, 10)
         self.assertFalse(first["complete"])
         self.assertEqual(first["next_cursor"], "page11")
-        second = collect(filters(account=True, pages=1, cursor=first["next_cursor"]))
+        second = session.run(filters(account=True, pages=1, cursor=first["next_cursor"]))
         self.assertEqual(self.connection.request.call_count, 11)
         self.assertIn("cursor=page11", self.connection.request.call_args.args[1])
         self.assertEqual(second["jobs"][0]["id"], 11)
@@ -373,20 +377,27 @@ class AccountSessionTest(unittest.TestCase):
         self.assertNotIn("THEJOBSAPI_KEY", [call.args[0] for call in read_key.call_args_list])
         self.client.assert_not_called()
 
-    def test_cli_preview_before_approval_excludes_cursor(self):
+    @patch("sys.stderr", new_callable=io.StringIO)
+    def test_cli_rejects_account_cursor_before_reading_pipe(self, stderr):
         from skills.thejobsapi.scripts.search import main
 
-        with patch("sys.argv", ["search.py", "--account", "--pages", "2", "--title", "engineer", "--cursor-stdin"]), \
-                patch("sys.stdin", io.StringIO("private-cursor\n")), \
-                patch("skills.thejobsapi.scripts.search.confirm_terminal", return_value=False) as ask, \
-                self.assertRaisesRegex(SystemExit, "requests_attempted=0"):
+        with patch("sys.argv", ["search.py", "--account", "--cursor-stdin"]), \
+                patch("sys.stdin", io.StringIO("private-cursor\n")) as pipe, \
+                patch("skills.thejobsapi.scripts.search.confirm_terminal") as ask, self.assertRaises(SystemExit):
             main()
-        preview = ask.call_args.args[0]
-        self.assertIn("Unverified", preview["cursor_origin"])
-        self.assertEqual(preview["max_requests"], 2)
-        self.assertTrue(preview["continuation"])
-        self.assertEqual(preview["filters"]["title"], "engineer")
-        self.assertNotIn("private-cursor", json.dumps(preview))
+        self.assertEqual(pipe.tell(), 0)
+        self.assertNotIn("private-cursor", stderr.getvalue())
+        ask.assert_not_called()
+        self.client.assert_not_called()
+
+    @patch.dict(os.environ, {"THEJOBSAPI_KEY": "must-not-be-used"})
+    def test_account_helpers_cannot_bypass_host(self):
+        from skills.thejobsapi.scripts.search import collect
+        for helper in (search, collect):
+            with self.assertRaisesRegex(ValueError, "AccountSession"):
+                helper(self.args)
+            with self.assertRaises(TypeError):
+                helper(self.args, account_key="must-not-be-used")
         self.client.assert_not_called()
 
     def test_decline_never_reads_key_or_connects(self):

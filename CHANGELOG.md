@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.11
+
+- Account integrations now use `AccountSession.run()` for approval, request limits and pagination. Direct `search()` and `collect()` calls only support the public sample.
+- The CLI rejects imported account cursors. Use `--pages` or continue in the original host session.
+
 ## 1.1.10
 
 - Bind host pagination to the issuing session, filters, page size and account key. Reject unknown or consumed cursors before sending a request. Label external CLI cursors as unverified at confirmation.
