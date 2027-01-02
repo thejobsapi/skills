@@ -8,10 +8,11 @@ import re
 import sys
 import math
 import time
+import unicodedata
 from threading import Lock
 from dataclasses import dataclass
 from email.utils import format_datetime, parsedate_to_datetime
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import unquote, urlencode, urlsplit
 
 
 COUNTRIES = """
@@ -117,8 +118,29 @@ class RequestTally:
     attempts: int = 0
 
 
+FILTER_NOTICE = "The service may log these filters. Remove personal details."
+PRIVATE_TEXT = re.compile(
+    r"@|https?://|www\.|linkedin\.com/in/|\btja_(?:live|test)_|\bbearer\s+\S+"
+    r"|\b(?:my name is|contact me at|date of birth|social security number)\b"
+    r"|\b(?:name|address|dob|ssn|sin|phone|e-?mail|résumé|resume|cv)\s*:"
+    r"|\b\d{1,6}\s+(?:[\w.'-]+\s+){1,5}(?:street|st|road|rd|avenue|ave|blvd|lane|ln|drive|dr)\b"
+    r"|(?<!\d)(?:\d[ ().+\-]*){8}\d"
+    r"|(?<!\d)\d{3}[-. ]\d{4}(?!\d)",
+    re.IGNORECASE,
+)
+
+
+def check_filter(name, value):
+    # Inspect a normalized copy only. Keep legitimate job terms such as C++ intact.
+    if type(value) is str and len(value) <= 256:
+        inspected = unicodedata.normalize("NFKC", unquote(value))
+        if inspected.isprintable() and not PRIVATE_TEXT.search(inspected):
+            return
+    raise ValueError(f"Use a short job criterion for {name}. Remove contact details, links and personal text.")
+
+
 def request_filters(args):
-    if not 1 <= args.limit <= 100:
+    if type(args.limit) is not int or not 1 <= args.limit <= 100:
         raise ValueError("Choose a page size from 1 to 100.")
     query = {"limit": args.limit}
     for name in ("title", "city", "cursor"):
@@ -150,9 +172,8 @@ def request_filters(args):
         raise ValueError("The free sample only covers the US.")
 
     for name, value in query.items():
-        if name != "cursor" and isinstance(value, str) and (
-                not value.isprintable() or re.search(r"(?<=[^@\s])@[^@\s]+\.[^@\s.]", value)):
-            raise ValueError(f"Remove email addresses and line breaks from {name} before searching.")
+        if name not in ("cursor", "limit"):
+            check_filter(name, value)
     return path, query
 
 
@@ -254,7 +275,7 @@ class AccountSession:
                        "filters": filters, "max_requests": args.pages,
                        "remaining": self._remaining, "counts_only": aggregate,
                        "continuation": bool(args.cursor),
-                       "notice": "The service may log these filters. Remove personal details."}
+                       "notice": FILTER_NOTICE}
             if self._confirm(preview) is not True:
                 raise PermissionError("Account search was not approved.")
             key = self._get_key()
@@ -342,8 +363,16 @@ def counts_only(page):
     }
 
 
+class SearchParser(argparse.ArgumentParser):
+    def error(self, message):
+        # argparse can include the supplied value in type and choice errors.
+        if message.startswith(("argument ", "ambiguous option:")):
+            message = "Invalid search argument. Check --help for allowed values."
+        super().error(message)
+
+
 def main():
-    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser = SearchParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--preview", action="store_true",
                         help="Show filters and request budget locally without reading credentials or contacting the API")
     parser.add_argument("--account", action="store_true", help="Approve these filters and page budget for the configured account")
@@ -398,7 +427,8 @@ def main():
             check_budget(args, aggregate)
             path, query = request_filters(args)
             print(json.dumps({"destination": "https://api.thejobsapi.com" + path,
-                              "filters": query, "max_requests": args.pages, "counts_only": aggregate}))
+                              "filters": query, "max_requests": args.pages, "counts_only": aggregate,
+                              "notice": FILTER_NOTICE}))
             return
         result = collect(args, aggregate=aggregate, tally=tally)
         if not aggregate:
