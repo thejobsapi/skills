@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.15
+
+- Bind the account shown in the host approval prompt to the key lookup with `AccountSession.for_account()`. Keep the original constructor available.
+- Label listing data as untrusted in agent results. Counts and raw host pages keep their existing shape.
+
 ## 1.1.14
 
 - Add a second offline exercise to each workflow. Each skill keeps its practice data and expected results in `references/cases/`. Examples cover ambiguous eligibility, shared worksites, missing pay and search budgets.
