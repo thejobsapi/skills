@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.13
+
+- Clarify when each of the 16 skills applies, with example requests, limits and runtime requirements. Link to the individual Suede reports.
+
 ## 1.1.12
 
 - Separate agent sample searches and offline previews from the human CLI. Add a host display copy without application URLs, descriptions, filters or pagination tokens. Keep existing Python and terminal results intact.

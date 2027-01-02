@@ -1,9 +1,10 @@
 ---
 name: jobs-api-evaluation
-description: Compare jobs APIs using matched samples, link checks and disclosure rates. Use when testing providers against a user’s coverage and budget requirements.
+description: Use when testing job data providers against coverage, quality and budget needs with matched samples. For example, "Compare application link quality across two feeds". Do not declare a winner from unmatched samples.
 license: MIT
+compatibility: Python 3.10+ for scripts. Local analysis accepts supplied data. API requests need HTTPS access.
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
   author: The Jobs API
   tags: "job-search, jobs-api, jobs-api-evaluation"
 ---
