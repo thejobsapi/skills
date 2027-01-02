@@ -1,9 +1,10 @@
 ---
 name: remote-jobs
-description: Find remote jobs and check residency, time zone, travel and office requirements from the posting. Use only with supplied job data or an explicit request for The Jobs API.
+description: Use when checking residency, time zone, travel and office requirements for remote roles. For example, "Can I work remotely from Ontario?" Do not treat remote as permission to work from anywhere. Use only with supplied job data or an explicit request for The Jobs API.
 license: MIT
+compatibility: Python 3.10+ for scripts. Local analysis accepts supplied data. API requests need HTTPS access.
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
   author: The Jobs API
   tags: "job-search, jobs-api, remote-jobs"
 ---

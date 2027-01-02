@@ -1,9 +1,10 @@
 ---
 name: contract-jobs
-description: Compare contract, freelance and fixed-term openings by duration, rate basis and working conditions. Use only with supplied job data or an explicit request for The Jobs API.
+description: Use when comparing contract, freelance or fixed-term roles by duration, rate and conditions. For example, "Which contracts last at least six months?" Do not treat a contract rate as an annual salary. Use only with supplied job data or an explicit request for The Jobs API.
 license: MIT
+compatibility: Python 3.10+ for scripts. Local analysis accepts supplied data. API requests need HTTPS access.
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
   author: The Jobs API
   tags: "job-search, jobs-api, contract-jobs"
 ---

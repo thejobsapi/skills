@@ -14,6 +14,10 @@ Search millions of active job postings from employer career sites. Find remote j
 
 ## Try a job search without an API key
 
+<a href="https://suedeai.directory/thejobsapi/skills/thejobsapi/"><img src="https://suedeai.directory/thejobsapi/skills/thejobsapi/badge.svg" width="96" height="105" alt="Suede Skill Check for the job search skill"></a>
+
+[Suede’s structural review of the search skill](https://suedeai.directory/thejobsapi/skills/thejobsapi/) covers its instructions and package layout. [View all 16 individual reports](https://suedeai.directory/thejobsapi/skills/).
+
 Run these commands from a local copy of this repository. No account or dependencies beyond Python 3.10+ are required for the sample.
 
 ```sh

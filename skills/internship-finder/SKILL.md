@@ -1,9 +1,10 @@
 ---
 name: internship-finder
-description: Find internships, placements, co-ops or working student roles by term, enrollment rules and application deadline. Use only with supplied job data or an explicit request for The Jobs API.
+description: Use when checking internships, co-ops or placements against enrollment rules, dates and deadlines. For example, "Which fall co-ops accept current students?" Do not assume an internship is paid without evidence. Use only with supplied job data or an explicit request for The Jobs API.
 license: MIT
+compatibility: Python 3.10+ for scripts. Local analysis accepts supplied data. API requests need HTTPS access.
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
   author: The Jobs API
   tags: "job-search, jobs-api, internship-finder"
 ---

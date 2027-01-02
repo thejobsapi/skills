@@ -1,9 +1,10 @@
 ---
 name: resume-job-match
-description: Map job requirements to résumé evidence locally. Use when comparing a résumé with supplied ads or a requested Jobs API search. Keep the résumé local.
+description: Use when comparing a résumé locally with requirements in supplied ads or an explicitly requested Jobs API search. For example, "Which requirements does my résumé support?" Do not upload a résumé or invent experience.
 license: MIT
+compatibility: Python 3.10+ for scripts. Local analysis accepts supplied data. API requests need HTTPS access.
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
   author: The Jobs API
   tags: "job-search, jobs-api, resume-job-match"
 ---
