@@ -1,10 +1,10 @@
 ---
 name: job-alerts
-description: Use when comparing two saved searches for newly seen job postings. For example, "Which jobs appeared since my last search?" Do not treat a missing sample result as a closed posting. Use only with supplied job data or an explicit request for The Jobs API.
+description: Use when comparing two saved searches for newly seen job postings. For example, "Which jobs appeared since my last search?" Not for confirming closures from missing sample results. Use only with supplied job data or an explicit request for The Jobs API.
 license: MIT
 compatibility: Python 3.10+ for scripts. Local analysis accepts supplied data. API requests need HTTPS access.
 metadata:
-  version: "1.1.3"
+  version: "1.1.4"
   author: The Jobs API
   tags: "job-search, jobs-api, job-alerts"
 ---

@@ -1,10 +1,10 @@
 ---
 name: salary-research
-description: Use when comparing employer pay ranges by role, currency and pay period. For example, "Which Toronto roles list hourly wages?" Do not infer undisclosed pay. Use only with supplied job data or an explicit request for The Jobs API.
+description: Use when comparing employer pay ranges by role, currency and pay period. For example, "Which Toronto roles list hourly wages?" Not for predicting pay for jobs without a published range. Use only with supplied job data or an explicit request for The Jobs API.
 license: MIT
 compatibility: Python 3.10+ for scripts. Local analysis accepts supplied data. API requests need HTTPS access.
 metadata:
-  version: "1.1.1"
+  version: "1.1.2"
   author: The Jobs API
   tags: "job-search, jobs-api, salary-research"
 ---

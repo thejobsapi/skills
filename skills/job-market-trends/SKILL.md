@@ -1,10 +1,10 @@
 ---
 name: job-market-trends
-description: Use when measuring changes in posting volume or skill share across comparable time periods. For example, "Did the share of SQL jobs rise last month?" Do not infer a trend from a single snapshot. Use only with supplied job data or an explicit request for The Jobs API.
+description: Use when measuring changes in posting volume or skill share across comparable time periods. For example, "Did the share of SQL jobs rise last month?" Not for single snapshots. Use only with supplied job data or an explicit request for The Jobs API.
 license: MIT
 compatibility: Python 3.10+ for scripts. Local analysis accepts supplied data. API requests need HTTPS access.
 metadata:
-  version: "1.1.1"
+  version: "1.1.2"
   author: The Jobs API
   tags: "job-search, jobs-api, job-market-trends"
 ---

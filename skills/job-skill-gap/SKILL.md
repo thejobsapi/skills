@@ -1,10 +1,10 @@
 ---
 name: job-skill-gap
-description: Use when mapping recurring job requirements to a syllabus or skills inventory for a study plan. For example, "What should I study next for data analyst jobs?" Do not rank job applicants. Use only with supplied job data or an explicit request for The Jobs API.
+description: Use when mapping recurring job requirements to a syllabus or skills inventory for a study plan. For example, "What should I study next for data analyst jobs?" Not for ranking applicants. Use only with supplied job data or an explicit request for The Jobs API.
 license: MIT
 compatibility: Python 3.10+ for scripts. Local analysis accepts supplied data. API requests need HTTPS access.
 metadata:
-  version: "1.1.1"
+  version: "1.1.2"
   author: The Jobs API
   tags: "job-search, jobs-api, job-skill-gap"
 ---

@@ -1,10 +1,10 @@
 ---
 name: competitor-hiring
-description: Use when comparing named employers over the same period by department, location or seniority. For example, "Compare engineering openings at Acme and North Labs". Do not infer hires or headcount from posting counts. Use only with supplied job data or an explicit request for The Jobs API.
+description: Use when comparing named employers over the same period by department, location or seniority. For example, "Compare engineering openings at Acme and North Labs". Not for estimating actual hires or headcount changes. Use only with supplied job data or an explicit request for The Jobs API.
 license: MIT
 compatibility: Python 3.10+ for scripts. Local analysis accepts supplied data. API requests need HTTPS access.
 metadata:
-  version: "1.1.2"
+  version: "1.1.3"
   author: The Jobs API
   tags: "job-search, jobs-api, competitor-hiring"
 ---

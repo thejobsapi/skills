@@ -1,10 +1,10 @@
 ---
 name: job-board-builder
-description: Use when planning job imports, search indexing, incremental updates and closures. For example, "How do I sync new and updated listings?" Do not delete jobs just because a page was incomplete. Use only with supplied job data or an explicit request for The Jobs API.
+description: Use when planning job imports, search indexing, incremental updates and closures. For example, "How do I sync new and updated listings?" Not for closing missing listings after a partial import. Use only with supplied job data or an explicit request for The Jobs API.
 license: MIT
 compatibility: Python 3.10+ for scripts. Local analysis accepts supplied data. API requests need HTTPS access.
 metadata:
-  version: "1.1.1"
+  version: "1.1.2"
   author: The Jobs API
   tags: "job-search, jobs-api, job-board-builder"
 ---

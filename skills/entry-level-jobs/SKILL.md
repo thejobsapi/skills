@@ -1,10 +1,10 @@
 ---
 name: entry-level-jobs
-description: Use when checking experience requirements for junior roles, graduate programs or apprenticeships. For example, "Which junior roles accept a first-time applicant?" Do not assume a junior title means no experience is required. Use only with supplied job data or an explicit request for The Jobs API.
+description: Use when checking experience requirements for junior roles, graduate programs or apprenticeships. For example, "Which junior roles accept a first-time applicant?" Not for inferring experience requirements from titles alone. Use only with supplied job data or an explicit request for The Jobs API.
 license: MIT
 compatibility: Python 3.10+ for scripts. Local analysis accepts supplied data. API requests need HTTPS access.
 metadata:
-  version: "1.1.1"
+  version: "1.1.2"
   author: The Jobs API
   tags: "job-search, jobs-api, entry-level-jobs"
 ---
