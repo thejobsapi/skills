@@ -19,6 +19,36 @@ class Response(io.BytesIO):
 
 
 class SearchTest(unittest.TestCase):
+    @patch("sys.argv", ["search.py", "--preview", "--account", "--country", "CA",
+                        "--region", "Ontario", "--q", "data", "--pages", "3", "--limit", "20"])
+    @patch("sys.stdout", new_callable=io.StringIO)
+    def test_preview_needs_no_key_or_network(self, stdout):
+        from skills.thejobsapi.scripts.search import main
+
+        with patch.dict(os.environ, {}, clear=True):
+            main()
+        self.client.assert_not_called()
+        self.assertEqual(json.loads(stdout.getvalue()), {
+            "destination": "https://api.thejobsapi.com/v1/jobs",
+            "filters": {"country": "CA", "province": "Ontario", "q": "data", "limit": 20},
+            "max_requests": 3, "counts_only": False})
+
+    def test_private_filters_never_reach_network_or_error(self):
+        for args in [filters(title="analyst\nprivate"), filters(account=True, q="private@example.org")]:
+            with self.assertRaisesRegex(ValueError, "Remove email") as exc:
+                search(args)
+            self.assertNotIn("private", str(exc.exception))
+        self.client.assert_not_called()
+
+    @patch("sys.stderr", new_callable=io.StringIO)
+    def test_preview_refuses_cursor_and_excess_budget(self, stderr):
+        from skills.thejobsapi.scripts.search import main
+
+        for flags in [["--cursor-stdin"], ["--pages", "11"]]:
+            with patch("sys.argv", ["search.py", "--preview", *flags]), self.assertRaises(SystemExit):
+                main()
+        self.client.assert_not_called()
+
     @patch("sys.argv", ["search.py", "--account", "--counts-only", "--pages", "101"])
     @patch("sys.stderr", new_callable=io.StringIO)
     def test_over_budget_counts_do_not_suggest_an_unavailable_cursor(self, stderr):

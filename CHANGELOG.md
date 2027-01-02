@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.6
+
+- Preview filters and page budgets offline. Reject email-like values and line breaks before sending a search.
+
 ## 1.1.5
 
 - Clarify when to use the job search skill, when to return counts instead of listings and when to keep supplied records local.
