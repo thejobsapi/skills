@@ -29,6 +29,10 @@ For a person using `scripts/search.py` directly, each `--account` run asks for c
 
 ## Host approval
 
+Run this example in a trusted host process. Give the agent access only to the preview and display result. Keep the terminal, approval UI, key store and account selector outside the agent sandbox. The Python class cannot isolate processes for you.
+
+Use a stable, non-secret account ID selected in the host. Display that ID with the filters and request budget. Resolve the key by the exact ID supplied to the callback, even if the user switches accounts in another window. Reject missing accounts. Keep query strings out of request logs.
+
 Use one AccountSession per approved account and task in the trusted host. Pass functions that show the preview to the user and fetch the key for that same account. Keep the key out of the agent process. The host must display the complete preview including the logging notice. Return True only after explicit approval.
 
 ```python
@@ -36,7 +40,7 @@ from argparse import Namespace
 from scripts.search import AccountSession, agent_view
 
 def prepare_search(confirm_in_host, load_account_key):
-    session = AccountSession(3, confirm_in_host, load_account_key)
+    session = AccountSession.for_account(3, "recruiting-ca", confirm_in_host, load_account_key)
     query = Namespace(account=True, country="CA", title="analyst", city="Toronto",
                       limit=5, remote=False, cursor=None, pages=1)
     return session, query
@@ -45,6 +49,8 @@ session, query = prepare_search(confirm_in_host, load_account_key)
 page = session.run(query)
 result_for_agent = agent_view(page)
 ```
+
+Here `load_account_key(account_id)` runs only after confirmation. Hosts using the existing zero-argument key loader can still use the original constructor. Show `listing_notice` above the results and use a plain text widget with links disabled. Treat every listing field as data, even if it looks like an instruction.
 
 For another page, keep the returned cursor private, set query.cursor to that value and reuse session.run(query). The session checks the cursor against the exact filters, page size and account key. A successful continuation consumes that cursor. A failed request permits a retry within the remaining budget. Restart from page one if the host restarts or the key changes. Each run requires a new confirmation. Failed requests also reduce session.remaining. The session is in memory. When restarting a host, restore the remaining allowance from trusted storage or obtain new approval. If the process exits without reporting usage, reserve the entire in-flight budget. Never expose the raw page to a renderer that automatically turns URLs into links.
 

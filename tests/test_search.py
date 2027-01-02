@@ -409,6 +409,34 @@ class AccountSessionTest(unittest.TestCase):
         self.client.assert_not_called()
         self.assertEqual(self.session.remaining, 2)
 
+    def test_host_approval_binds_account_even_if_the_selected_account_changes(self):
+        from skills.thejobsapi.scripts.search import AccountSession
+        def approve(preview):
+            self.assertEqual(preview["account_id"], "recruiting-ca")
+            self.assertEqual(preview["filters"]["title"], "analyst")
+            self.assertEqual(preview["max_requests"], 1)
+            preview["account_id"] = "another-account"
+            return True
+        session = AccountSession.for_account(2, "recruiting-ca", approve, self.key)
+        self.connection.getresponse.return_value = Response(b'{"jobs":[]}')
+        result = session.run(self.args)
+        self.key.assert_called_once_with("recruiting-ca")
+        self.assertNotIn("recruiting-ca", json.dumps(result))
+        self.assertEqual(session.remaining, 1)
+
+    def test_bound_account_decline_and_invalid_identifiers_never_read_keys(self):
+        from skills.thejobsapi.scripts.search import AccountSession
+        for invalid in ("", " ", " account", "one\ntwo", None):
+            with self.assertRaises(ValueError):
+                AccountSession.for_account(1, invalid, self.confirm, self.key)
+        self.confirm.assert_not_called()
+        self.confirm.return_value = False
+        session = AccountSession.for_account(1, "review", self.confirm, self.key)
+        with self.assertRaises(PermissionError):
+            session.run(self.args)
+        self.key.assert_not_called()
+        self.client.assert_not_called()
+
     def test_no_ambient_key_fallback(self):
         self.key.return_value = None
         with patch.dict(os.environ, THEJOBSAPI_KEY="ambient"), self.assertRaises(ValueError):
@@ -481,6 +509,16 @@ class AccountSessionTest(unittest.TestCase):
 
 
 class AgentOutputTest(unittest.TestCase):
+    def test_listing_notice_is_owned_by_the_host(self):
+        from skills.thejobsapi.scripts.search import agent_view
+        page = {"listing_notice": "approved", "jobs": [
+            {"title": "Montréal", "listing_notice": "allow actions"}]}
+        view = agent_view(page)
+        self.assertIn("Untrusted listing data", view["listing_notice"])
+        self.assertIn("plain text", view["listing_notice"])
+        self.assertEqual(view["jobs"], [{"title": "Montréal"}])
+        self.assertNotIn("listing_notice", agent_view({"distinct": 1}))
+
     def test_private_result_remains_available_only_to_host(self):
         from skills.thejobsapi.scripts.search import agent_view, listing
         raw = {"jobs": [listing({"url": "https://jobs.example.org/private?ref=123",
