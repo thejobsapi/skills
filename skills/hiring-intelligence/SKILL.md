@@ -1,10 +1,10 @@
 ---
 name: hiring-intelligence
-description: Use when grouping distinct openings and worksites by employer for one role and region. For example, "Who is advertising nursing jobs in Ottawa?" Do not attribute agency listings to an unnamed client. Use only with supplied job data or an explicit request for The Jobs API.
+description: Use when grouping distinct openings and worksites by employer for one role and region. For example, "Who is advertising nursing jobs in Ottawa?" Not for identifying undisclosed agency clients. Use only with supplied job data or an explicit request for The Jobs API.
 license: MIT
 compatibility: Python 3.10+ for scripts. Local analysis accepts supplied data. API requests need HTTPS access.
 metadata:
-  version: "1.1.2"
+  version: "1.1.3"
   author: The Jobs API
   tags: "job-search, jobs-api, hiring-intelligence"
 ---

@@ -1,10 +1,10 @@
 ---
 name: part-time-jobs
-description: Use when matching part-time, per diem or temporary shifts to days and hours of availability. For example, "Which weekend shifts end before 6 pm?" Do not assume unspecified hours are flexible. Use only with supplied job data or an explicit request for The Jobs API.
+description: Use when matching part-time, per diem or temporary shifts to days and hours of availability. For example, "Which weekend shifts end before 6 pm?" Not for predicting shift flexibility when hours are missing. Use only with supplied job data or an explicit request for The Jobs API.
 license: MIT
 compatibility: Python 3.10+ for scripts. Local analysis accepts supplied data. API requests need HTTPS access.
 metadata:
-  version: "1.1.1"
+  version: "1.1.2"
   author: The Jobs API
   tags: "job-search, jobs-api, part-time-jobs"
 ---

@@ -26,6 +26,19 @@ def run(folder, script, *args, data=None, ok=True):
     return result.stderr
 
 
+class SkillDiscoveryTests(unittest.TestCase):
+    def test_selection_guidance_is_visible_before_loading_scripts(self):
+        for path in SKILLS.glob("*/SKILL.md"):
+            with self.subTest(skill=path.parent.name):
+                header = path.read_text(encoding="utf-8").split("---", 2)[1]
+                description = re.search(r"^description: (.+)$", header, re.M)[1]
+                self.assertLessEqual(len(description), 1024)
+                self.assertIn("Use when", description)
+                self.assertRegex(description, r'Not for |Do not use ')
+                self.assertRegex(description, r'"[^"]{3,60}"')
+                self.assertRegex(header, r"(?m)^compatibility: .+")
+
+
 class Packages(unittest.TestCase):
     def test_manifests_and_local_links(self):
         packages = sorted(SKILLS.glob("*/SKILL.md"))
