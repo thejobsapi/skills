@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.9
+
+- Require fresh terminal confirmation before each CLI account search. Unattended integrations use AccountSession. Free sample searches and offline previews stay noninteractive.
+
 ## 1.1.8
 
 - Screen job filters locally before preview, confirmation or search. Warn about URL logging in the CLI preview and keep rejected values out of argument errors.

@@ -232,6 +232,7 @@ class SearchTest(unittest.TestCase):
         self.assertEqual(result["jobs"][0]["description_text"], "Description")
 
     @patch.dict(os.environ, {"THEJOBSAPI_KEY": "test-only"})
+    @patch("skills.thejobsapi.scripts.search.confirm_terminal", new=lambda preview: True)
     def test_count_across_eleven_pages(self):
         from skills.thejobsapi.scripts.search import main
         self.connection.getresponse.side_effect = [
@@ -248,6 +249,7 @@ class SearchTest(unittest.TestCase):
 
     @patch.dict(os.environ, {"THEJOBSAPI_KEY": "test-only"})
     @patch("sys.argv", ["search.py", "--account", "--counts-only", "--pages", "3"])
+    @patch("skills.thejobsapi.scripts.search.confirm_terminal", new=lambda preview: True)
     def test_failed_attempts_count_without_leaking_request_fields(self):
         from skills.thejobsapi.scripts.search import main
         first = Response(b'{"jobs":[{"id":1}],"next_cursor":"private"}')
@@ -260,6 +262,7 @@ class SearchTest(unittest.TestCase):
 
     @patch("sys.argv", ["search.py", "--account"])
     @patch.dict(os.environ, {}, clear=True)
+    @patch("skills.thejobsapi.scripts.search.confirm_terminal", new=lambda preview: True)
     def test_no_key_costs_no_requests(self):
         from skills.thejobsapi.scripts.search import main
         with self.assertRaisesRegex(SystemExit, "requests_attempted=0"):
@@ -359,6 +362,31 @@ class AccountSessionTest(unittest.TestCase):
         for term in ["C++", "ISO 27001", "3D Artist", "Montréal", "مطور", "R&D", "Node.js"]:
             _, query = request_filters(filters(title=term))
             self.assertEqual(query["title"], term)
+
+    def test_cli_cannot_approve_with_piped_input(self):
+        from skills.thejobsapi.scripts.search import main
+
+        with patch("sys.argv", ["search.py", "--account", "--pages", "2"]), \
+                patch("sys.stdin", io.StringIO("yes\n")), patch("builtins.open", side_effect=OSError), \
+                patch.object(os.environ, "get") as read_key, self.assertRaisesRegex(SystemExit, "requests_attempted=0"):
+            main()
+        self.assertNotIn("THEJOBSAPI_KEY", [call.args[0] for call in read_key.call_args_list])
+        self.client.assert_not_called()
+
+    def test_cli_preview_before_approval_excludes_cursor(self):
+        from skills.thejobsapi.scripts.search import main
+
+        with patch("sys.argv", ["search.py", "--account", "--pages", "2", "--title", "engineer", "--cursor-stdin"]), \
+                patch("sys.stdin", io.StringIO("private-cursor\n")), \
+                patch("skills.thejobsapi.scripts.search.confirm_terminal", return_value=False) as ask, \
+                self.assertRaisesRegex(SystemExit, "requests_attempted=0"):
+            main()
+        preview = ask.call_args.args[0]
+        self.assertEqual(preview["max_requests"], 2)
+        self.assertTrue(preview["continuation"])
+        self.assertEqual(preview["filters"]["title"], "engineer")
+        self.assertNotIn("private-cursor", json.dumps(preview))
+        self.client.assert_not_called()
 
     def test_decline_never_reads_key_or_connects(self):
         for decision in (False, None, "yes"):

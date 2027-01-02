@@ -19,6 +19,10 @@ A listing claims North Labs but links to an unfamiliar hiring site. Show only th
 - [Destination checks](references/evidence.md)
 - [Report layout](references/reporting.md)
 
+## Terminal approval
+
+Each direct `--account` run asks for confirmation on the controlling terminal before loading credentials. Review the exact filters and maximum calls. Type `yes` to run or press Enter to cancel. The CLI refuses unattended account searches. Use `--preview` to inspect a query offline or integrate the host session below.
+
 ## Host approval
 
 Use one AccountSession per approved account and task in the trusted host. Pass functions that show the preview to the user and fetch the key for that same account. Keep the key out of the agent process. The host must display the complete preview including the logging notice. Return True only after explicit approval.

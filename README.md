@@ -151,7 +151,7 @@ To add a specialty in Codex, copy its folder under the same skills directory, fo
 
 ## Connect your account
 
-For full searches in either CLI, set `THEJOBSAPI_KEY` in your local environment and explicitly request account search. Keep the key out of prompts and source files. Authenticated searches use your [plan allowance](https://thejobsapi.com/pricing).
+For a direct terminal search, set `THEJOBSAPI_KEY` in your local environment and review the filters and page limit before typing `yes`. Automated callers should use the [host session](skills/thejobsapi/README.md#host-approval). Keep the key out of prompts and source files. Authenticated searches use your [plan allowance](https://thejobsapi.com/pricing).
 
 To run an account search directly from the terminal after following the Codex setup above, use the same shell session.
 
