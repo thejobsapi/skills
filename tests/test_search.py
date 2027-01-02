@@ -478,3 +478,49 @@ class AccountSessionTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "same filters"):
             session.run(self.args)
         self.assertEqual(session.remaining, 1)
+
+
+class AgentOutputTest(unittest.TestCase):
+    def test_private_result_remains_available_only_to_host(self):
+        from skills.thejobsapi.scripts.search import agent_view, listing
+        raw = {"jobs": [listing({"url": "https://jobs.example.org/private?ref=123",
+                                 "title": "Analyst https://example.org/private",
+                                 "description_text": "private details",
+                                 "locations": [{"city": "Toronto", "label": "//example.org/private"}]}, True)],
+               "next_cursor": "private-token", "filters": {"q": "private filter"}}
+        before = json.dumps(raw)
+        view = agent_view(raw)
+        self.assertNotIn("private", json.dumps(view))
+        self.assertTrue(view["has_more"])
+        self.assertEqual(view["jobs"][0]["destination_host"], "jobs.example.org")
+        self.assertEqual(view["jobs"][0]["locations"][0]["city"], "Toronto")
+        view["jobs"][0]["locations"].clear()
+        self.assertEqual(json.dumps(raw), before)
+
+    def test_agent_account_request_stops_before_terminal_key_and_network(self):
+        from skills.thejobsapi.scripts.search import main
+        with patch("sys.argv", ["agent_search.py", "--account"]), patch("sys.stderr", io.StringIO()), \
+                patch("builtins.open") as terminal, patch.object(os.environ, "get") as env, \
+                patch("http.client.HTTPSConnection") as conn, self.assertRaises(SystemExit):
+            main(agent=True)
+        terminal.assert_not_called()
+        self.assertNotIn("THEJOBSAPI_KEY", [call.args[0] for call in env.call_args_list])
+        conn.assert_not_called()
+
+    def test_agent_sample_keeps_only_the_hostname_and_preserves_counts(self):
+        from skills.thejobsapi.scripts.search import main
+        for extra in ([], ["--counts-only"]):
+            with patch("sys.argv", ["agent_search.py"] + extra), patch("sys.stdout", io.StringIO()) as out, \
+                    patch("http.client.HTTPSConnection") as conn:
+                conn.return_value.getresponse.return_value = Response(
+                    b'{"jobs":[{"id":1,"url":"https://jobs.example.org/private"}],'
+                    b'"sample":{"matched":1,"refreshed_at":"today"}}')
+                main(agent=True)
+                result = json.loads(out.getvalue())
+            self.assertNotIn("private", out.getvalue())
+            if extra:
+                self.assertEqual(result["distinct"], 1)
+                self.assertNotIn("jobs", result)
+            else:
+                self.assertEqual(result["jobs"][0]["destination_host"], "jobs.example.org")
+                self.assertNotIn("url", result["jobs"][0])

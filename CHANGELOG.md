@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.12
+
+- Separate agent sample searches and offline previews from the human CLI. Add a host display copy without application URLs, descriptions, filters or pagination tokens. Keep existing Python and terminal results intact.
+
 ## 1.1.11
 
 - Account integrations now use `AccountSession.run()` for approval, request limits and pagination. Direct `search()` and `collect()` calls only support the public sample.
