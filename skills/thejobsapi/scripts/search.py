@@ -245,6 +245,10 @@ def check_budget(args, aggregate):
         raise ValueError("Approve 1 to 10 account pages per run. Resume with the cursor.")
 
 
+class ApprovalRequired(PermissionError):
+    pass
+
+
 class AccountSession:
     """Host-owned budget for one account across calls, including failures."""
 
@@ -277,7 +281,7 @@ class AccountSession:
                        "continuation": bool(args.cursor),
                        "notice": FILTER_NOTICE}
             if self._confirm(preview) is not True:
-                raise PermissionError("Account search was not approved.")
+                raise ApprovalRequired("Account search was not approved.")
             key = self._get_key()
             if not isinstance(key, str) or not key.strip():
                 raise ValueError("The host did not supply an account key.")
@@ -363,6 +367,21 @@ def counts_only(page):
     }
 
 
+def confirm_terminal(preview):
+    """Read approval separately from stdin so a cursor can never authorize a search."""
+    try:
+        reader, writer = ("CONIN$", "CONOUT$") if os.name == "nt" else ("/dev/tty", "/dev/tty")
+        with open(reader, "r", encoding="utf-8") as source, open(writer, "w", encoding="utf-8") as screen:
+            if not source.isatty() or not screen.isatty():
+                return False
+            print(json.dumps(preview, indent=2), file=screen)
+            print("Use the configured account allowance for this run? Type yes to approve: ",
+                  end="", file=screen, flush=True)
+            return source.readline(16).strip() == "yes"
+    except (OSError, UnicodeError):
+        return False
+
+
 class SearchParser(argparse.ArgumentParser):
     def error(self, message):
         # argparse can include the supplied value in type and choice errors.
@@ -375,7 +394,7 @@ def main():
     parser = SearchParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--preview", action="store_true",
                         help="Show filters and request budget locally without reading credentials or contacting the API")
-    parser.add_argument("--account", action="store_true", help="Approve these filters and page budget for the configured account")
+    parser.add_argument("--account", action="store_true", help="Prompt for approval before using the configured account")
     parser.add_argument("--country", type=str.upper, choices=COUNTRIES, default="US")
     parser.add_argument("--city")
     parser.add_argument("--title")
@@ -430,7 +449,16 @@ def main():
                               "filters": query, "max_requests": args.pages, "counts_only": aggregate,
                               "notice": FILTER_NOTICE}))
             return
-        result = collect(args, aggregate=aggregate, tally=tally)
+        if args.account:
+            session = AccountSession(args.pages, confirm_terminal, lambda: os.environ.get("THEJOBSAPI_KEY"))
+            try:
+                result = session.run(args, aggregate=aggregate)
+            except ApprovalRequired:
+                sys.exit("Account search needs terminal approval. Use --preview or a trusted host session. requests_attempted=0")
+            finally:
+                tally.attempts = args.pages - session.remaining
+        else:
+            result = collect(args, aggregate=aggregate, tally=tally)
         if not aggregate:
             result["has_more"] = bool(result.pop("next_cursor", None))
         print(json.dumps(result, ensure_ascii=True))
